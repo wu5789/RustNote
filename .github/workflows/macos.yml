@@ -2,12 +2,12 @@ name: macOS
 on:
   workflow_dispatch:
   push:
-    branches: [macos-0.2.25]
+    branches: [macos-intel-check]
 permissions:
   contents: read
 jobs:
   universal:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +19,7 @@ jobs:
           path: |
             ~/.cargo/registry
             macos/target
-          key: mac-latest-v1-${{ hashFiles('macos/Cargo.lock') }}
+          key: mac-intel-v1-${{ hashFiles('macos/Cargo.lock') }}
       - run: cargo test --locked --manifest-path macos/Cargo.toml
       - run: bash macos/build.sh
       - uses: actions/upload-artifact@v4
@@ -27,21 +27,3 @@ jobs:
           name: RustNote-macOS
           path: dist/RustNote-0.2.25-macOS-Universal.zip
           if-no-files-found: error
-  publish:
-    needs: universal
-    if: github.event_name == 'push' && github.ref == 'refs/heads/macos-0.2.25'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: RustNote-macOS
-      - name: Attach verified Mac package to the existing release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          zip=RustNote-0.2.25-macOS-Universal.zip
-          unzip -tq "$zip"
-          sha256sum "$zip" > "$zip.sha256"
-          gh release upload v0.2.25 "$zip" "$zip.sha256" --repo "$GITHUB_REPOSITORY"
