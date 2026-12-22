@@ -42,8 +42,8 @@ The screenshots use English interface labels for this introduction. The current 
 
 | Download from [Releases](https://github.com/wu5789/RustNote/releases/latest) | When to use it |
 | --- | --- |
-| **Windows-x64.zip** | First install. Extract the entire folder and run `RustNote.exe`. Keep `WebView2Loader.dll` beside it. |
-| **Update-x64.exe** | Existing installation. Close RustNote, run the updater and confirm the location of your current `RustNote.exe`. |
+| [**RustNote-0.2.23-Windows-x64.zip**](https://raw.githubusercontent.com/wu5789/RustNote/eade99551f3831673c8df601f3b77f2c5ba84b77/v0.2.23/RustNote-0.2.23-Windows-x64.zip) | First install. Extract the entire folder and run `RustNote.exe`. Keep `WebView2Loader.dll` beside it. |
+| [**RustNote-Update-0.2.23-x64.exe**](https://raw.githubusercontent.com/wu5789/RustNote/eade99551f3831673c8df601f3b77f2c5ba84b77/v0.2.23/RustNote-Update-0.2.23-x64.exe) | Existing installation. Close RustNote, run the updater and confirm the location of your current `RustNote.exe`. |
 
 RustNote exits when you close the last window. It restores tabs from local session files. **These files are unencrypted**, including drafts and attachments. See [storage and backups](docs/guide.md#storage-and-backups) before using a shared computer.
 
