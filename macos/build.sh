@@ -15,17 +15,12 @@ for sz in 16 32 128 256 512; do
   sips -z "$((sz*2))" "$((sz*2))" assets/note.png --out "$out/RustNote.iconset/icon_$sz"x"$sz@2x.png" >/dev/null
 done
 iconutil -c icns "$out/RustNote.iconset" -o "$res/RustNote.icns"
-for cpu in arm64 x86_64; do
-  target=$cpu-apple-darwin
-  if [[ $cpu == arm64 ]];then target=aarch64-apple-darwin;fi
-  cargo build --locked --release --manifest-path macos/Cargo.toml --target "$target"
-  xcrun swiftc -swift-version 5 -O -target "$cpu-apple-macosx14.0" -import-objc-header macos/core.h macos/main.swift \
-    "macos/target/$target/release/librustnote_mac.a" -o "$out/$cpu"
-done
 bin="$app/Contents/MacOS/RustNote"
-lipo -create "$out/arm64" "$out/x86_64" -output "$bin"
-lipo "$bin" -verify_arch arm64 x86_64
+cargo build --locked --release --manifest-path macos/Cargo.toml --target aarch64-apple-darwin
+xcrun swiftc -swift-version 5 -O -target arm64-apple-macosx14.0 -import-objc-header macos/core.h macos/main.swift \
+  macos/target/aarch64-apple-darwin/release/librustnote_mac.a -o "$bin"
+test "$(lipo -archs "$bin")" = arm64
 codesign --force -s - "$app"
 codesign --verify --strict --verbose "$app"
 "$bin" --smoke-test
-ditto -c -k --keepParent "$app" dist/RustNote-0.2.25-macOS-Universal.zip
+ditto -c -k --keepParent "$app" dist/RustNote-0.2.25-macOS-AppleSilicon.zip

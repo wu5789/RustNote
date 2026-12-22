@@ -6,30 +6,30 @@ on:
 permissions:
   contents: read
 jobs:
-  universal:
-    runs-on: macos-15-intel
+  silicon:
+    runs-on: macos-26
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - run: xcrun swiftc -swift-version 5 -target x86_64-apple-macosx14.0 -import-objc-header macos/core.h -typecheck macos/main.swift
-      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: xcrun swiftc -swift-version 5 -target arm64-apple-macosx14.0 -import-objc-header macos/core.h -typecheck macos/main.swift
+      - run: rustup target add aarch64-apple-darwin
       - uses: actions/cache@v5
         with:
           path: |
             ~/.cargo/registry
             macos/target
-          key: mac-intel-v1-${{ hashFiles('macos/Cargo.lock') }}
-      - run: cargo test --locked --release --target x86_64-apple-darwin --manifest-path macos/Cargo.toml
+          key: mac-arm-v1-${{ hashFiles('macos/Cargo.lock') }}
+      - run: cargo test --locked --release --target aarch64-apple-darwin --manifest-path macos/Cargo.toml
       - run: bash macos/build.sh
       - uses: actions/upload-artifact@v6
         with:
           name: RustNote-macOS
-          path: dist/RustNote-0.2.25-macOS-Universal.zip
+          path: dist/RustNote-0.2.25-macOS-AppleSilicon.zip
           if-no-files-found: error
   publish:
-    needs: universal
+    needs: silicon
     if: github.event_name == 'push' && github.ref == 'refs/heads/macos-0.2.25'
     runs-on: ubuntu-latest
     permissions:
@@ -42,7 +42,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          zip=RustNote-0.2.25-macOS-Universal.zip
+          zip=RustNote-0.2.25-macOS-AppleSilicon.zip
           unzip -tq "$zip"
           sha256sum "$zip" > "$zip.sha256"
           gh release upload v0.2.25 "$zip" "$zip.sha256" --repo "$GITHUB_REPOSITORY"

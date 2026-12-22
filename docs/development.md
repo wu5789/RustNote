@@ -2,7 +2,7 @@
 
 ## macOS
 
-See the [macOS build guide](../macos/README.md) for the universal Mac app.
+See the [macOS build guide](../macos/README.md) for the Apple silicon app.
 
 ## Windows
 

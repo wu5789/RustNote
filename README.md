@@ -8,7 +8,7 @@
   Keep text, screenshots, PDFs and checklists together in one file.
 </p>
 <p align="center">
-  <strong><a href="https://github.com/wu5789/RustNote/actions/runs/51099489376">macOS build status</a> &nbsp; · &nbsp; <a href="https://github.com/wu5789/RustNote/releases/download/v0.2.25/RustNote-0.2.25-Windows-x64.zip">Windows x64</a></strong><br>
+  <strong><a href="https://github.com/wu5789/RustNote/actions/workflows/macos.yml">macOS build status</a> &nbsp; · &nbsp; <a href="https://github.com/wu5789/RustNote/releases/download/v0.2.25/RustNote-0.2.25-Windows-x64.zip">Windows x64</a></strong><br>
   <a href="docs/guide.md">User guide</a> · <a href="https://github.com/wu5789/RustNote/releases/tag/v0.2.25">Release notes</a>
 </p>
 
@@ -16,7 +16,7 @@
 
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| macOS 14+ · Apple silicon and Intel | [Build in progress](https://github.com/wu5789/RustNote/actions/runs/51099489376) | The ZIP will appear in Assets after the launch test passes. |
+| macOS 14+ · Apple silicon | [Build in progress](https://github.com/wu5789/RustNote/actions/workflows/macos.yml) | The ZIP will appear in Assets after the launch test passes. |
 | Windows 10 or 11 · x64 | [RustNote-0.2.25-Windows-x64.zip](https://github.com/wu5789/RustNote/releases/download/v0.2.25/RustNote-0.2.25-Windows-x64.zip) | Choose **Extract All** and run `RustNote.exe` from the extracted folder. |
 | Windows · Update an older version | [RustNote-0.2.25-Windows-x64-Update.exe](https://github.com/wu5789/RustNote/releases/download/v0.2.25/RustNote-0.2.25-Windows-x64-Update.exe) | Close RustNote, run the updater and select your existing `RustNote.exe`. |
 
