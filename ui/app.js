@@ -1,4 +1,10 @@
 'use strict';
+const mac=!!window.isRustNoteMac;
+if(mac){
+ document.documentElement.classList.add('mac');
+ window.print=()=>send('print');
+ window.macOpen=d=>d.attachment?insertFiles(null,current.range,[d.attachment]):openDocument(d);
+}
 const $=id=>document.getElementById(id);
 function el(tag,cls,text){let n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
 const icons={
@@ -57,7 +63,7 @@ function promptBox(title,message,choices,initial,keys=[]){
  return new Promise(resolve=>{d.onclose=()=>resolve({choice:d.returnValue===''?-1:Number(d.returnValue),text:$('answer').value})})
 }
 let tabs=[],current,loaded=false,exiting=false,saveTimer,spellTimer,zoom=100,busy=0;
-const prefs={language:"en",font:'Segoe UI',fontStyle:'regular',size:12,paper:'A4',landscape:false,margin:15};
+const prefs={language:"en",font:mac?'Helvetica Neue':'Segoe UI',fontStyle:'regular',size:12,paper:'A4',landscape:false,margin:15};
 const ed=()=>current?.editor;
 const ext=t=>t.path?.split('.').pop().toLowerCase()||'txt';
 function firstText(t){
@@ -619,7 +625,7 @@ function openDocument(d){
  if(existing)return select(existing);
  addTab(d)
 }
-async function openFile(){openDocument(await ask('open'))}
+async function openFile(){const d=await ask('open');if(d?.attachment)return insertFiles(null,current.range,[d.attachment]);openDocument(d)}
 const isTextPath=t=>!!t.path&&ext(t)!=='rnote';
 async function chooseTarget(t,rich,convert=false){
  const target=await ask('saveTarget',{path:t.path,rich,convert,markdown:t.markdown||['md','markdown'].includes(ext(t))});
@@ -743,6 +749,15 @@ function hydrate(t){
      left.title=tr("Previous page");right.title=tr("Next page");left.disabled=right.disabled=true;
      (async()=>{
        try{
+         if(mac){
+            pdf={async getPage(n){
+              const reply=await ask('pdfPage',{data:m.data.split(',')[1],page:n});
+              pdf.numPages=reply.count;
+              const image=new Image();image.src='data:image/png;base64,'+reply.png;await image.decode();
+              return {getViewport:()=>({width:image.naturalWidth,height:image.naturalHeight}),render:({canvasContext})=>({promise:Promise.resolve(canvasContext.drawImage(image,0,0))})}
+            },numPages:Math.max(1,m.page||1)};
+            await page(m.page||1);return
+         }
          pdfLib??=await import('./pdf.min.mjs');pdfLib.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs';
          const raw=atob(m.data.split(',')[1]),bytes=new Uint8Array(raw.length);
          for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
@@ -828,7 +843,7 @@ function menu(x,y,rows,kind=''){
  closeFileMenu();const m=$('menu');m.className=kind;m.replaceChildren();
  for(const entry of rows){
    if(!entry){m.append(el('hr'));continue}
-   const [label,action,hint]=entry,b=el('button',null,label);if(hint)b.append(el('small',null,hint));
+   const [label,action,hint]=entry,b=el('button',null,label);if(hint)b.append(el('small',null,mac?hint.replace('Ctrl+','⌘').replace('Shift+','⇧').replace('Alt+','⌥'):hint));
    b.disabled=!action;b.onclick=()=>{hideMenu();action?.()};m.append(b)
  }
  m.hidden=false;m.style.top=Math.max(5,Math.min(y,innerHeight-m.offsetHeight-6))+'px';m.style.left=Math.max(5,Math.min(x,innerWidth-m.offsetWidth-6))+'px'
@@ -1283,7 +1298,7 @@ document.onkeydown=async e=>{
  }
  const grow=k==='>'||k==='.'||e.code==='Period';
  const shrink=k==='<'||k===','||e.code==='Comma';
- if(e.ctrlKey&&!e.altKey&&(grow||shrink)&&$('settings').hidden&&e.target===ed()){
+ if((e.ctrlKey||mac&&e.metaKey)&&!e.altKey&&(grow||shrink)&&$('settings').hidden&&e.target===ed()){
    e.preventDefault();hideMenu();setPoint(pointSize()+(grow?1:-1));return
  }
 

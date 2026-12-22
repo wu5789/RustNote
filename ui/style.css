@@ -215,3 +215,7 @@ figure.resizing,figure:has(.mediaGrip:focus-visible){outline:1px solid var(--cya
  #exportSheet{position:static;width:auto;padding:0}
  #exportSheet img{max-height:85vh;object-fit:contain;object-position:left}
 }
+.mac #min,.mac #max,.mac #close,.mac .edge,.mac header>img{display:none}
+.mac body{font-family:-apple-system,sans-serif;-webkit-user-select:none}
+.mac .editor,.mac input{-webkit-user-select:text}
+.mac header{padding-left:10px;height:34px}
