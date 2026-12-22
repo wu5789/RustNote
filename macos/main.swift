@@ -119,7 +119,7 @@ final class Editor:NSObject,NSWindowDelegate,WKScriptMessageHandler,WKNavigation
         web.navigationDelegate=self
         web.configuration.userContentController.add(self,name:"rustnote")
     }
-    func start(){web.loadFileURL(entry,allowingReadAccessTo:assets)}
+    func start(){win.makeKeyAndOrderFront(nil);web.loadFileURL(entry,allowingReadAccessTo:assets)}
     func webView(_ view:WKWebView,decidePolicyFor action:WKNavigationAction,decisionHandler:@escaping(WKNavigationActionPolicy)->Void){
         decisionHandler(action.request.url?.standardizedFileURL==entry.standardizedFileURL ? .allow:.cancel)
     }
@@ -184,10 +184,10 @@ final class Editor:NSObject,NSWindowDelegate,WKScriptMessageHandler,WKNavigation
             return state
         case "recent","clearRecent","convert","persist","spell":return try core(msg,session)
         case "fonts":return NSFontManager.shared.availableFontFamilies
-        case "show":
+        case "staged","show":
             if !ready {
                 ready=true;win.makeKeyAndOrderFront(nil);win.makeFirstResponder(web);flush()
-                if smoke{checkEditor()}
+                if smoke{DispatchQueue.main.asyncAfter(deadline:.now()+0.5){self.checkEditor()}}
             }
         case "open":
             let panel=NSOpenPanel()
@@ -246,7 +246,7 @@ final class Editor:NSObject,NSWindowDelegate,WKScriptMessageHandler,WKNavigation
         guard message.frameInfo.isMainFrame,let raw=message.body as? String,
               let v=try? JSONSerialization.jsonObject(with:Data(raw.utf8)) as? JSON else{return}
         do{
-            let result=try execute(v)
+            if smoke {print("IPC",v["cmd"] ?? "")};let result=try execute(v)
             if let key=v["id"]{send("window.receive",["id":key,"result":result])}
             if v["cmd"] as? String=="persist" && v["exit"] as? Bool==true {host.closed(self)}
         }catch{
