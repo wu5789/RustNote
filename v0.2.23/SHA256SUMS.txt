@@ -1,0 +1,2 @@
+abff2f18726b38569cb519602612349737c3bfdad16945cfe8db93c18680912c  RustNote-0.2.23-Windows-x64.zip
+33e55af9b3117f17bf6b42d0d468b2987cfd71bd9d1885c9fb26278ccbfcf91f  RustNote-Update-0.2.23-x64.exe
