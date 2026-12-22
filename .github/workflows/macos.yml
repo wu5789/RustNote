@@ -20,7 +20,7 @@ jobs:
             ~/.cargo/registry
             macos/target
           key: mac-latest-v1-${{ hashFiles('macos/Cargo.lock') }}
-      - run: cargo test --locked --manifest-path macos/Cargo.toml --release --target aarch64-apple-darwin
+      - run: cargo test --locked --manifest-path macos/Cargo.toml
       - run: bash macos/build.sh
       - uses: actions/upload-artifact@v4
         with:

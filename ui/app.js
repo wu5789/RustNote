@@ -1306,7 +1306,7 @@ document.onkeydown=async e=>{
  if(k==='f7'){e.preventDefault();return suggest()}
  if(k==='f3'){e.preventDefault();return $('findNext').click()}
  if(k==='f1'){e.preventDefault();return help()}
- if(!e.ctrlKey){
+ if(!e.ctrlKey&&!(mac&&e.metaKey)){
    if(e.target===ed()&&!e.altKey){
      if(k==='tab'){
        e.preventDefault();
