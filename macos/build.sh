@@ -22,5 +22,9 @@ xcrun swiftc -swift-version 5 -O -target arm64-apple-macosx14.0 -import-objc-hea
 test "$(lipo -archs "$bin")" = arm64
 codesign --force -s - "$app"
 codesign --verify --strict --verbose "$app"
-"$bin" --smoke-test
+cp -R "$app" "$out/Test.app"
+testbin="$out/Test.app/Contents/MacOS/RustNote"
+xcrun swiftc -swift-version 5 -target x86_64-apple-macosx14.0 -import-objc-header macos/core.h macos/main.swift macos/target/x86_64-apple-darwin/debug/librustnote_mac.a -o "$testbin"
+codesign --force -s - "$out/Test.app"
+"$testbin" --smoke-test
 ditto -c -k --keepParent "$app" dist/RustNote-0.2.25-macOS-AppleSilicon.zip

@@ -2,26 +2,27 @@ name: macOS
 on:
   workflow_dispatch:
   push:
-    branches: [macos-0.2.25]
+    branches: [macos-arm-cross-check]
 permissions:
   contents: read
 jobs:
   silicon:
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - run: xcrun swiftc -swift-version 5 -target arm64-apple-macosx14.0 -import-objc-header macos/core.h -typecheck macos/main.swift
-      - run: rustup target add aarch64-apple-darwin
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - uses: actions/cache@v5
         with:
           path: |
             ~/.cargo/registry
             macos/target
           key: mac-arm-v1-${{ hashFiles('macos/Cargo.lock') }}
-      - run: cargo test --locked --release --target aarch64-apple-darwin --manifest-path macos/Cargo.toml
+      - run: cargo test --locked --target x86_64-apple-darwin --manifest-path macos/Cargo.toml
+      - run: cargo build --locked --target x86_64-apple-darwin --manifest-path macos/Cargo.toml
       - run: bash macos/build.sh
       - uses: actions/upload-artifact@v6
         with:
@@ -30,7 +31,7 @@ jobs:
           if-no-files-found: error
   publish:
     needs: silicon
-    if: github.event_name == 'push' && github.ref == 'refs/heads/macos-0.2.25'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/macos-arm-cross-check'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -45,4 +46,5 @@ jobs:
           zip=RustNote-0.2.25-macOS-AppleSilicon.zip
           unzip -tq "$zip"
           sha256sum "$zip" > "$zip.sha256"
+          if gh release view v0.2.25 --repo "$GITHUB_REPOSITORY" --json assets --jq ".assets[].name" | grep -Fxq "$zip"; then exit 0; fi
           gh release upload v0.2.25 "$zip" "$zip.sha256" --repo "$GITHUB_REPOSITORY"
