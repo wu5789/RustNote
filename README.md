@@ -38,7 +38,8 @@ That moment is usually a paste. A bug report needs a screenshot. A trip plan nee
 1. **Start with a text file.** Open a log, a Markdown source file or a blank tab. Drag tabs to reorder them. Close the window and your open tabs return the next time you launch RustNote.
 2. **Paste the evidence.** Paste an image or PDF with `Ctrl+V`. If you started in a text file, RustNote asks where to save a new `.rnote` file before inserting the attachment. Your original stays intact.
 3. **Turn a line into a task.** Type `[]` and a space. Press Enter for the next task or Tab to nest it under a numbered step. Click the box or press `Ctrl+Enter` to mark it done.
-4. **Share the right file.** Send the `.rnote` to another RustNote user, or export a UTF-8 text copy with list markers and check states intact.
+4. **Reuse a style with Format Painter.** Select text with the formatting you want, click the brush in the toolbar, then select the text to style. Double-click the brush to format several passages and press `Esc` to stop. You can also copy formatting with `Ctrl+Shift+C` and apply it with `Ctrl+Shift+V`. Existing lists keep their structure.
+5. **Share the right file.** Send the `.rnote` to another RustNote user, or export a UTF-8 text copy with list markers and check states intact.
 
 <details>
 <summary>See the editor and try the note from the cover</summary>
