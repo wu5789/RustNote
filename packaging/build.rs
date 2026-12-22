@@ -23,15 +23,11 @@ fn main() {
             ),
         )
         .replace("rustnote.ico", "update.ico")
-        // Use wide RC escapes for 更新程式 across resource compiler code pages.
         .replace(
             r#""FileDescription", "RustNote""#,
-            r#""FileDescription", L"RustNote \x66F4\x65B0\x7A0B\x5F0F""#,
+            r#""FileDescription", "RustNote Updater""#,
         )
-        .replace(
-            r#""RustNote.exe""#,
-            r#"L"RustNote-\x66F4\x65B0\x7A0B\x5F0F.exe""#,
-        );
+        .replace(r#""RustNote.exe""#, r#""RustNote-Update.exe""#);
     let file = dir.join("update.rc");
     std::fs::write(&file, rc).unwrap();
     embed_resource::compile(file, embed_resource::NONE)

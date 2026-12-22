@@ -1,50 +1,55 @@
 <!doctype html>
-<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><style>html{background:#1e1e1e;color-scheme:dark}</style>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><style>html{background:#1e1e1e;color-scheme:dark}</style>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; worker-src 'self' blob:; font-src 'self' blob: data:; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RustNote</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
-<script defer src="purify.min.js"></script><script defer src="lists.js"></script><script defer src="app.js"></script></head>
+<script defer src="purify.min.js"></script><script defer src="lists.js"></script><script defer src="i18n.js"></script><script defer src="app.js"></script></head>
 <body>
 <header id="bar"><img src="icon.svg" draggable="false" alt="RustNote" width="16">
-<button id="prev" title="向左捲動分頁" hidden></button><div id="tabs"></div><button id="next" title="向右捲動分頁" hidden></button>
-<button id="add" title="新增分頁 (Ctrl+N)"></button><div id="handle"></div>
-<button id="min" title="最小化"></button><button id="max" title="最大化或還原"></button><button id="close" title="關閉並保留分頁"></button></header>
+<button id="prev" title="Scroll tabs left" hidden></button><div id="tabs"></div><button id="next" title="Scroll tabs right" hidden></button>
+<button id="add" title="New tab (Ctrl+N)"></button><div id="handle"></div>
+<button id="min" title="Minimize"></button><button id="max" title="Maximize or restore"></button><button id="close" title="Close and keep tabs"></button></header>
 <main>
-<nav><button id="fileMenu" aria-haspopup="menu" aria-expanded="false" aria-controls="menu" aria-keyshortcuts="Alt+F">檔案</button><div class="format-tools">
-<button id="painter" title="格式刷（Ctrl+Shift+C 複製格式，Ctrl+Shift+V 貼上格式，按兩下可連續套用）" aria-pressed="false"></button>
-<button id="points" title="字級（點）" aria-expanded="false" aria-controls="menu"><span id="ptValue">12 pt</span></button><button id="list" title="清單"></button>
-</div><div class="space"></div><button id="gear" title="設定"></button>
+<nav><button id="fileMenu" aria-haspopup="menu" aria-expanded="false" aria-controls="menu" aria-keyshortcuts="Alt+F">File</button><div class="format-tools">
+<button id="painter" title="Format Painter (Ctrl+Shift+C to copy, Ctrl+Shift+V to apply, double-click to repeat)" aria-pressed="false"></button>
+<button id="points" title="Font size (pt)" aria-expanded="false" aria-controls="menu"><span id="ptValue">12 pt</span></button><button id="list" title="Lists"></button>
+</div><div class="space"></div><button id="gear" title="Settings"></button>
 </nav>
-<div id="findbar" hidden><input id="query" placeholder="尋找" aria-label="尋找"><button id="findNext">下一個</button><input id="replacement" placeholder="取代為" aria-label="取代為"><button id="replace">取代</button><button id="dismiss" title="關閉搜尋"></button></div>
+<div id="findbar" hidden><input id="query" placeholder="Find" aria-label="Find"><button id="findNext">Next</button><input id="replacement" placeholder="Replace with" aria-label="Replace with"><button id="replace">Replace</button><button id="dismiss" title="Close search"></button></div>
 <section id="sheets"></section>
 <footer><span id="position"></span><span id="count"></span><span id="mode"></span><span id="zoom"></span></footer>
 </main>
 <aside id="settings" hidden><div class="wrap">
-<h1><button id="back" title="返回"></button>設定</h1>
-<h2>文字格式</h2>
+<h1><button id="back" title="Back"></button>Settings</h1>
+<div class="group"><label id="languageRow">Language<select id="language">
+<option value="en" lang="en">English</option>
+<option value="zh-Hans" lang="zh-Hans">简体中文</option>
+<option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+</select></label></div>
+<h2>Text formatting</h2>
 <div class="group" id="fontCard">
 <button id="fontToggle" type="button" aria-controls="fontFields" aria-expanded="true">
 <svg viewBox="0 0 20 20"><path d="M1 12 5 2l4 10M2.5 9h5M7 18 13 5l5 13M9.3 14h7.1M6.5 18h2M16.5 18H19"/></svg>
-字型<i></i></button>
+Font<i></i></button>
 <div id="fontFields">
-<label>字型系列<select id="font"></select></label>
-<label>樣式<select id="fontStyle">
-<option value="regular">標準</option><option value="bold">粗體</option>
-<option value="italic">斜體</option><option value="boldItalic">粗斜體</option>
+<label>Font family<select id="font"></select></label>
+<label>Style<select id="fontStyle">
+<option value="regular">Regular</option><option value="bold">Bold</option>
+<option value="italic">Italic</option><option value="boldItalic">Bold italic</option>
 </select></label>
-<label>大小<select id="size" aria-label="字型大小（點）"></select></label>
-<div id="sample">海浪的聲音平靜了我的心靈。</div>
+<label>Size<select id="size" aria-label="Font size in points"></select></label>
+<div id="sample">The sound of the waves calms my mind.</div>
 </div></div>
-<p>0.2.23</p>
+<p>0.2.24</p>
 </div></aside>
-<div id="menu" role="menu" hidden></div><div id="recentMenu" role="menu" aria-label="最近使用" hidden></div>
+<div id="menu" role="menu" hidden></div><div id="recentMenu" role="menu" aria-label="Recent files" hidden></div>
 <style id="printStyle"></style>
 <dialog id="pageSetup"><form method="dialog">
-<h2>版面設定</h2>
-<label>紙張大小<select id="paperSize"><option>A4</option><option>A3</option><option>Letter</option></select></label>
-<label>方向<select id="orientation"><option value="portrait">直向</option><option value="landscape">橫向</option></select></label>
-<label>邊界<select id="pageMargin"><option value="0">0 mm</option><option value="10">10 mm</option><option value="15">15 mm</option><option value="20">20 mm</option><option value="25">25 mm</option></select></label>
-<div><button value="apply">確定</button><button value="cancel">取消</button></div>
+<h2>Page setup</h2>
+<label>Paper size<select id="paperSize"><option>A4</option><option>A3</option><option>Letter</option></select></label>
+<label>Orientation<select id="orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+<label>Margins<select id="pageMargin"><option value="0">0 mm</option><option value="10">10 mm</option><option value="15">15 mm</option><option value="20">20 mm</option><option value="25">25 mm</option></select></label>
+<div><button value="apply">OK</button><button value="cancel">Cancel</button></div>
 </form></dialog><div id="toast" hidden role="status"></div>
 <dialog id="modal"><form method="dialog"><h2 id="promptTitle"></h2><div id="message"></div><input id="answer" hidden><div id="options"></div></form></dialog>
 </body></html>

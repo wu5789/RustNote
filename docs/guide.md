@@ -1,5 +1,9 @@
 # RustNote user guide
 
+## Language
+
+Open **Settings → Language** and choose **English** (default), **简体中文** or **繁體中文**. The change takes effect immediately and persists across launches. Your notes stay in their original language. Windows controls the language of system buttons in native dialogs.
+
 ## Working with tabs
 
 Close a window with Alt+F4 to keep its tabs for the next launch. Ctrl+W closes one tab and asks about unsaved changes. Drag a tab to reorder it.
@@ -23,7 +27,7 @@ Type a marker at the beginning of a line, then press Space.
 | Marker | Result |
 | --- | --- |
 | `*` | Bulleted item |
-| `3.` | Numbering beginning at 3 |
+| `3` or `3.` | Numbering beginning at 3 |
 | `b.` | Alphabetic numbering beginning at b |
 | `i.` | Lowercase Roman numerals |
 | `[]` | Unchecked task |

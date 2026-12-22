@@ -15,15 +15,15 @@ $('points').innerHTML+=icon('down');$('list').innerHTML+=icon('down');
 $('dismiss').innerHTML=icon('close');
 document.querySelectorAll('button[title]').forEach(n=>n.setAttribute('aria-label',n.title));
 let serial=0,pending=new Map();
-function send(cmd,fields={}){window.ipc.postMessage(JSON.stringify({cmd,...fields}))}
+function send(cmd,fields={}){window.ipc.postMessage(JSON.stringify({cmd,language:uiLanguage,...fields}))}
 function ask(cmd,fields={}){return new Promise((resolve,reject)=>{let id=++serial;pending.set(id,{resolve,reject});send(cmd,{id,...fields})})}
 window.receive=({id,result,error})=>{
  const cb=pending.get(id);pending.delete(id);
- if(error){if(cb)cb.reject(new Error(error));else toast(error)}else cb?.resolve(result)
+ if(error){error=tr(error);if(cb)cb.reject(new Error(error));else toast(error)}else cb?.resolve(result)
 };
 let toastTimer;
 function toast(s){clearTimeout(toastTimer);$('toast').textContent=s;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,3200)}
-window.onunhandledrejection=e=>toast(e.reason?.message||'操作失敗');
+window.onunhandledrejection=e=>toast(e.reason?.message||tr("Action failed"));
 function promptBox(title,message,choices,initial,keys=[]){
  const d=$('modal');if(d.open)return Promise.resolve({});
  $('promptTitle').textContent=title;$('message').textContent=message;
@@ -57,7 +57,7 @@ function promptBox(title,message,choices,initial,keys=[]){
  return new Promise(resolve=>{d.onclose=()=>resolve({choice:d.returnValue===''?-1:Number(d.returnValue),text:$('answer').value})})
 }
 let tabs=[],current,loaded=false,exiting=false,saveTimer,spellTimer,zoom=100,busy=0;
-const prefs={font:'Segoe UI',fontStyle:'regular',size:12,paper:'A4',landscape:false,margin:15};
+const prefs={language:"en",font:'Segoe UI',fontStyle:'regular',size:12,paper:'A4',landscape:false,margin:15};
 const ed=()=>current?.editor;
 const ext=t=>t.path?.split('.').pop().toLowerCase()||'txt';
 function firstText(t){
@@ -66,7 +66,7 @@ function firstText(t){
  while(n=w.nextNode())if(!n.parentElement.closest('figure')&&n.data.trim())return n.data.slice(0,80);
  return ''
 }
-const name=t=>t.path?.split(/[\\/]/).pop()||firstText(t).trim().split('\n')[0].slice(0,32)||Object.values(t.media)[0]?.name||(t.markdown?'未命名.md':'未命名');
+const name=t=>t.path?.split(/[\\/]/).pop()||firstText(t).trim().split('\n')[0].slice(0,32)||Object.values(t.media)[0]?.name||(t.markdown?tr("Untitled.md"):tr("Untitled"));
 const isRich=t=>!!t.editor.querySelector('[data-list-indent],figure,font[face],b,i,s,strike,strong,u,em,h1,h2,h3,ol,ul,blockquote,a,pre,code');
 function sanitized(html){
  const fragment=DOMPurify.sanitize(html,{RETURN_DOM_FRAGMENT:true,ALLOWED_TAGS:['font','b','i','s','strike','strong','u','em','h1','h2','h3','ul','ol','li','pre','code','blockquote','a','div','span','p','br','figure'],ALLOWED_ATTR:['href','data-list-indent','data-todo','data-done','data-depth','data-continue','data-restart','data-mid','start','value','type','face'],ALLOW_DATA_ATTR:false});
@@ -116,9 +116,9 @@ function schedule(){
 }
 window.quit=async()=>{
  if(!loaded){send('abort');return}if(exiting)return;
- if(busy)return toast('請等檔案處理完成再關閉');
+ if(busy)return toast(tr("Wait for the file operation to finish before closing."));
  clearTimeout(saveTimer);exiting=true;
- try{await persist(true)}catch(e){exiting=false;await promptBox('無法儲存草稿',e.message,['返回筆記'])}
+ try{await persist(true)}catch(e){exiting=false;await promptBox(tr("Could not save drafts"),e.message,[tr("Back to note")])}
 };
 // Treat imported hard lines as paragraphs, without inserting spaces on soft wraps.
 function splitParagraphs(editor){
@@ -201,7 +201,7 @@ function paragraphText(root){
  return lines.join('\n')
 }
 function addTab(data={},activate=true){
- const editor=el('div','editor');editor.contentEditable='true';editor.setAttribute('role','textbox');editor.setAttribute('aria-multiline','true');editor.setAttribute('aria-label','筆記內容');editor.hidden=true;editor.spellcheck=false;
+ const editor=el('div','editor');editor.contentEditable='true';editor.setAttribute('role','textbox');editor.setAttribute('aria-multiline','true');editor.setAttribute('aria-label',tr("Note content"));editor.hidden=true;editor.spellcheck=false;
  const t={editor,markdown:!!data.markdown,path:data.path||null,dirty:!!data.dirty,lf:!!data.lf,bom:!!data.bom,encoding:data.encoding||'utf8',media:Object.create(null),scroll:data.scroll||0,left:data.left||0,pos:data.pos||0,caret:data.caret};
  if(data.html!=null){
     for(const [id,m] of Object.entries(data.media||{}))if(/^[a-zA-Z0-9_-]+$/.test(id)&&typeof m?.data==='string'&&/^data:(image\/(png|jpe?g|gif|bmp|webp|svg\+xml|avif|x-icon|vnd.microsoft.icon)|application\/pdf);base64,/i.test(m.data)) t.media[id]={name:String(m.name),data:m.data,page:Number(m.page)||1,width:Number.isInteger(m.width)&&m.width>0&&m.width<=65535?m.width:undefined};
@@ -299,7 +299,7 @@ function renderTabs(){
  $('tabs').replaceChildren();
  for(const t of tabs){
    const b=t.tab=el('div','tab'+(current===t?' current':''));
-   b.append(el('span'));updateTab(t);const x=el('button');x.title='關閉分頁 (Ctrl+W)';x.innerHTML=icon('close');
+   b.append(el('span'));updateTab(t);const x=el('button');x.title=tr("Close tab (Ctrl+W)");x.innerHTML=icon('close');
    x.onclick=e=>{e.stopPropagation();closeTab(t)};b.append(x);enableTabDrag(b,t);b.onclick=()=>select(t);b.onauxclick=e=>{if(e.button===1)closeTab(t)};$('tabs').append(b)
  }
  overflow();current.tab.scrollIntoView({block:'nearest',inline:'nearest'})
@@ -372,7 +372,7 @@ function select(t){
 }
 async function closeTab(t){
  if(t.dirty){
-   const {choice}=await promptBox('要儲存變更嗎？',name(t),['儲存','不儲存','取消'],null,['Y','N']);
+   const {choice}=await promptBox(tr("Save changes?"),name(t),[tr("Save"),tr("Don’t save"),tr("Cancel")],null,['Y','N']);
    if(choice===0){select(t);if(!await save(t)||t.dirty)return}else if(choice!==1)return
  }
  let i=tabs.indexOf(t);if(i<0)return;
@@ -607,9 +607,9 @@ function status(){
    if(before===null){
     let c=el('div');c.append(p);c.style.cssText='position:fixed;left:-200vw;white-space:pre';c.append('\u200b');document.body.append(c);before=c.innerText.slice(0,-1);c.remove()
    }
-   const lines=before.split('\n');$('position').textContent='行 '+lines.length+'，列 '+(Array.from(lines.at(-1)).length+1)
+   const lines=before.split('\n');$('position').textContent=tr("Ln ")+lines.length+tr(", Col ")+(Array.from(lines.at(-1)).length+1)
  }
- $('count').textContent=t.count+' 個字元';$('mode').textContent=ed().querySelector('figure')?'圖文筆記':isRich(t)?'格式文字':'純文字';
+ $('count').textContent=t.count+tr(t.count===1?' character':' characters');$('mode').textContent=ed().querySelector('figure')?tr("Rich note"):isRich(t)?tr("Rich text"):tr("Plain text");
  $('zoom').textContent=zoom+'%';
 }
 let frame=0;document.onselectionchange=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(getRange())status()})};
@@ -624,12 +624,12 @@ const isTextPath=t=>!!t.path&&ext(t)!=='rnote';
 async function chooseTarget(t,rich,convert=false){
  const target=await ask('saveTarget',{path:t.path,rich,convert,markdown:t.markdown||['md','markdown'].includes(ext(t))});
  if(!target||current!==t)return null;
- if(convert&&!target.rich)throw Error('加入附件需要另存 .rnote 檔案');
+ if(convert&&!target.rich)throw Error(tr("Save as an .rnote file to add attachments."));
  if(tabs.some(other=>other!==t&&other.path?.toLowerCase()===target.path.toLowerCase())){
-   await promptBox('此檔案已在其他分頁開啟','請選擇其他檔名，避免覆蓋另一份筆記。',['返回']);return null
+   await promptBox(tr("This file is open in another tab"),tr("Choose another file name to avoid overwriting the other note."),[tr("Back")]);return null
  }
  if(target.overwrite){
-   const {choice}=await promptBox('取代現有檔案？',target.path,['取代','取消']);if(choice!==0)return null
+   const {choice}=await promptBox(tr("Replace existing file?"),target.path,[tr("Replace"),tr("Cancel")]);if(choice!==0)return null
  }
  return target
 }
@@ -641,8 +641,8 @@ async function save(t=current,as=false,selected=null){
  if(!target||current!==t)return false;
  const copy=rich&&!target.rich;
  if(copy){
-   const msg=plain(t).trim()?'TXT 只會保留文字，不含圖片、PDF 和格式。':'這份筆記沒有文字，儲存後會得到空白的 TXT 檔。';
-   const {choice}=await promptBox('另存純文字副本？',msg+'\n原本的圖文筆記會繼續保留。',['儲存 TXT','取消']);
+   const msg=plain(t).trim()?tr("Text files omit images, PDFs and formatting."):tr("This note has no text. The text file will be empty.");
+   const {choice}=await promptBox(tr("Save a plain text copy?"),msg+tr("\nYour original note will be kept."),[tr("Save TXT"),tr("Cancel")]);
    if(choice!==0)return false
  }
  const version=t.version;
@@ -651,19 +651,19 @@ async function save(t=current,as=false,selected=null){
    (!copy&&t.bom?'\ufeff':'')+plain(t,true).replace(/\r\n?/g,'\n').replace(/\n/g,t.lf?'\n':'\r\n');
  const path=await ask('save',{rich:target.rich,path:target.path,chosen:pick,encoding,data});
  if(!path)return false;
- if(copy){toast('已另存 TXT 副本，原筆記仍保留');return false}
+ if(copy){toast(tr("Text copy saved. Original note kept."));return false}
  t.path=path;t.markdown=['md','markdown'].includes(ext(t));t.dirty=t.version!==version;t.encoding=encoding;
  if(target.rich)t.bom=false;
  updateTab(t);status();schedule();checkSoon();
- toast('已儲存');return true
+ toast(tr("Saved"));return true
 }
 let pdfLib,clipTimer;
 function attachResize(t,f,m){
  const grip=el('div','mediaGrip');
- grip.title='左右拖曳調整大小，按兩下還原';
+ grip.title=tr("Drag to resize. Double-click to reset.");
  grip.setAttribute('role','separator');
  grip.setAttribute('aria-orientation','vertical');
- grip.setAttribute('aria-label','調整附件寬度');
+ grip.setAttribute('aria-label',tr("Resize attachment"));
  grip.tabIndex=0;
  f.append(grip);
  const pdf=f.classList.contains('pdf');
@@ -720,12 +720,12 @@ function attachResize(t,f,m){
 function hydrate(t){
  for(const f of t.editor.querySelectorAll('figure[data-mid]:empty')){
    const m=t.media[f.dataset.mid];f.contentEditable='false';
-   if(!m){f.textContent='無法顯示附件';continue}
+   if(!m){f.textContent=tr("Cannot display attachment");continue}
    const tools=el('div','tools');f.append(tools);
    const button=(s,fn)=>{const b=el('button',null,s);b.onclick=fn;tools.append(b);return b};
    if(m.data.startsWith('data:application/pdf')){
      f.className='pdf';
-     const canvas=el('canvas'),info=el('span',null,m.name),counter=el('span',null,'載入中…');f.append(canvas);tools.append(info);
+     const canvas=el('canvas'),info=el('span',null,m.name),counter=el('span',null,tr("Loading…"));f.append(canvas);tools.append(info);
      let pdf,rendering=false;
      async function page(n){
        if(!pdf||rendering)return;
@@ -737,34 +737,34 @@ function hydrate(t){
          canvas.width=viewport.width;canvas.height=viewport.height;canvas.style.width='100%';
          await p.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
          m.page=n;counter.textContent=n+' / '+pdf.numPages;left.disabled=n<=1;right.disabled=n>=pdf.numPages;schedule()
-       }catch(e){counter.textContent='無法顯示此頁'}finally{rendering=false}
+       }catch(e){counter.textContent=tr("Cannot display this page")}finally{rendering=false}
      }
      const left=button('‹',()=>page(m.page-1));tools.append(counter);const right=button('›',()=>page(m.page+1));
-     left.title='上一頁';right.title='下一頁';left.disabled=right.disabled=true;
+     left.title=tr("Previous page");right.title=tr("Next page");left.disabled=right.disabled=true;
      (async()=>{
        try{
          pdfLib??=await import('./pdf.min.mjs');pdfLib.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs';
          const raw=atob(m.data.split(',')[1]),bytes=new Uint8Array(raw.length);
          for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
          pdf=await pdfLib.getDocument({data:bytes,isEvalSupported:false,useSystemFonts:true}).promise;await page(m.page||1)
-       }catch(e){console.error(e);counter.textContent='無法預覽 PDF'}
+       }catch(e){console.error(e);counter.textContent=tr("Cannot preview PDF")}
      })()
    }else{
-     const img=el('img');img.alt=m.name;img.draggable=false;img.src=m.data;img.onerror=()=>toast('無法預覽 '+m.name);f.append(img)
+     const img=el('img');img.alt=m.name;img.draggable=false;img.src=m.data;img.onerror=()=>toast(tr("Cannot preview ")+m.name);f.append(img)
    }
    attachResize(t,f,m);
-   button('×',()=>{focusEditor();let r=new Range();r.selectNode(f);setSelection(r);document.execCommand('delete');changed(t)}).title='移除附件'
+   button('×',()=>{focusEditor();let r=new Range();r.selectNode(f);setSelection(r);document.execCommand('delete');changed(t)}).title=tr("Remove attachment")
  }
 }
 function readData(f){return new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=()=>no(reader.error);reader.readAsDataURL(f)})}
 async function fromFile(f){
- if(f.size>64*1024*1024)throw Error('單一檔案上限為 64 MB');
+ if(f.size>64*1024*1024)throw Error(tr("Each file must be 64 MB or smaller."));
  const types={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',bmp:'image/bmp',webp:'image/webp',svg:'image/svg+xml',avif:'image/avif',ico:'image/x-icon',tiff:'image/tiff',tif:'image/tiff'};
  const type=types[f.name?.split('.').pop().toLowerCase()]||f.type;
- if(!Object.values(types).includes(type))throw Error('不支援此檔案格式');
+ if(!Object.values(types).includes(type))throw Error(tr("Unsupported file format"));
  const data=(await readData(f)).split(',')[1];
  if(type==='image/tiff')return ask('convert',{data});
- return {name:f.name||'圖片',data:'data:'+type+';base64,'+data}
+ return {name:f.name||tr("Image"),data:'data:'+type+';base64,'+data}
 }
 async function insertFiles(files,r=getRange()||current.range,prepared=null){
  const t=current;busy++;
@@ -876,7 +876,7 @@ async function openRecent(path){
  const existing=tabs.find(t=>t.path?.toLowerCase()===path.toLowerCase());
  if(existing)return select(existing);
  try{openDocument(await ask('openRecent',{path}))}
- catch(e){await promptBox('無法開啟最近使用的檔案',path+'\n'+e.message,['關閉'])}
+ catch(e){await promptBox(tr("Could not open recent file"),path+'\n'+e.message,[tr("Close")])}
 }
 async function showRecent(keyboard=false){
  const id=++historyRequest;
@@ -887,7 +887,7 @@ async function showRecent(keyboard=false){
  const compact=innerWidth<420;
  recentMenu.replaceChildren();
  if(compact){
-   const back=el('button',null,'‹　返回檔案選單');
+   const back=el('button',null,tr("‹  Back to File"));
    back.setAttribute('role','menuitem');
    back.onclick=()=>{closeRecent();recentButton.focus()};
    recentMenu.append(back,el('hr'))
@@ -897,9 +897,9 @@ async function showRecent(keyboard=false){
    b.title=path;b.setAttribute('aria-label',path);recentMenu.append(b)
  }
  if(!paths.length){
-   const b=fileAction('沒有最近使用的檔案');b.disabled=true;recentMenu.append(b)
+   const b=fileAction(tr("No recent files"));b.disabled=true;recentMenu.append(b)
  }else{
-   recentMenu.append(el('hr'),fileAction('清除清單',async()=>{await ask('clearRecent');toast('已清除最近使用的清單')}))
+   recentMenu.append(el('hr'),fileAction(tr("Clear list"),async()=>{await ask('clearRecent');toast(tr("Recent files cleared"))}))
  }
  const r=recentButton.getBoundingClientRect();
  recentMenu.hidden=false;recentMenu.scrollTop=0;
@@ -913,19 +913,19 @@ function showFileMenu(keyboard=false){
  hideMenu();
  const r=fileButton.getBoundingClientRect();
  const rows=[
-   ['新增分頁',()=>addTab(),'Ctrl+N'],
-   ['新增視窗',()=>send('window'),'Ctrl+Shift+N'],
-   ['新增 Markdown 分頁',()=>addTab({markdown:true})],
-   ['開啟',openFile,'Ctrl+O'],
-   ['最近使用',null],
-   ['儲存',()=>save(),'Ctrl+S'],
-   ['另存新檔',()=>save(current,true),'Ctrl+Shift+S'],
-   ['全部儲存',saveAll,'Ctrl+Alt+S'],null,
-   ['版面設定',pageSetup],
-   ['列印',()=>window.print(),'Ctrl+P'],null,
-   ['關閉分頁',()=>closeTab(current),'Ctrl+W'],
-   ['關閉視窗',()=>window.quit(),'Ctrl+Shift+W'],
-   ['結束',()=>send('exitAll')]
+   [tr("New tab"),()=>addTab(),'Ctrl+N'],
+   [tr("New window"),()=>send('window'),'Ctrl+Shift+N'],
+   [tr("New Markdown tab"),()=>addTab({markdown:true})],
+   [tr("Open"),openFile,'Ctrl+O'],
+   [tr("Recent files"),null],
+   [tr("Save"),()=>save(),'Ctrl+S'],
+   [tr("Save as"),()=>save(current,true),'Ctrl+Shift+S'],
+   [tr("Save all"),saveAll,'Ctrl+Alt+S'],null,
+   [tr("Page setup"),pageSetup],
+   [tr("Print"),()=>window.print(),'Ctrl+P'],null,
+   [tr("Close tab"),()=>closeTab(current),'Ctrl+W'],
+   [tr("Close window"),()=>window.quit(),'Ctrl+Shift+W'],
+   [tr("Exit"),()=>send('exitAll')]
  ];
  menu(r.left,r.bottom+1,rows,'files');
  const m=$('menu');m.scrollTop=0;m.style.top=(r.bottom+1)+'px';
@@ -1044,12 +1044,12 @@ function formatAt(r){
 }
 brush.onclick=e=>{
  if(e.detail===2&&painter){
-   showBrush({...painter,repeat:true});toast('連續格式刷，按 Esc 結束');return
+   showBrush({...painter,repeat:true});toast(tr("Format Painter locked. Press Esc to stop."));return
  }
  if(painter){showBrush(null);return}
  const r=getRange()||current.range;
  const source=r&&ed().contains(r.startContainer)&&formatAt(r);
- if(!source){toast('請先選取來源文字');return}
+ if(!source){toast(tr("Select the source text first."));return}
  showBrush(source);focusEditor(r)
 };
 function brushTarget(allowWord,style=painter){
@@ -1095,17 +1095,17 @@ document.querySelector('nav').addEventListener('click',e=>{
 });
 function fmt(op,arg){focusEditor(current.range);document.execCommand(op,false,arg);changed()}
 
-dropdown('list',()=>[['項目符號',()=>changeList('ul')],['編號清單',()=>changeList('ol')],['待辦清單',()=>changeList('todo'),'[] + 空白鍵']]);
+dropdown('list',()=>[[tr("Bulleted list"),()=>changeList('ul')],[tr("Numbered list"),()=>changeList('ol')],[tr("Checklist"),()=>changeList('todo'),tr("[] + Space")]]);
 async function link(){
  const r=getRange()||current.range;
- const {choice,text}=await promptBox('插入連結','網址',['插入','取消'],'https://');
+ const {choice,text}=await promptBox(tr("Insert link"),tr("URL"),[tr("Insert"),tr("Cancel")],'https://');
  if(choice!==0)return;
- if(!/^https?:\/\/\S+$/i.test(text))return toast('請輸入有效的網址');
+ if(!/^https?:\/\/\S+$/i.test(text))return toast(tr("Enter a valid URL."));
  focusEditor(r);
  if(!r||r.collapsed){let a=el('a',null,text);a.href=text;document.execCommand('insertHTML',false,a.outerHTML)}else document.execCommand('createLink',false,text);
  changed()
 }
-function help(){promptBox('快捷鍵','Ctrl+N / T　新增分頁　Ctrl+Shift+N　新視窗\nCtrl+O　開啟檔案\nCtrl+S　儲存　　Ctrl+Shift+S　另存新檔\nCtrl+Alt+S　全部儲存　　Ctrl+P　列印\nCtrl+W　關閉分頁　　Ctrl+Tab　切換分頁\nCtrl+PgUp　上一個分頁　Ctrl+PgDn　下一個分頁\nTab / Shift+Tab　增加或減少選取段落的縮排\nCtrl+F　尋找　　Ctrl+H　取代\nCtrl+B / I / K　粗體、斜體、連結\nCtrl+Shift+C / V　複製格式、貼上格式\nCtrl+> / Ctrl+<　字級增加或減少 1 pt\n行首輸入 * 或數字再按空白鍵　建立清單\n[] + 空白鍵　建立待辦清單　Ctrl+Enter　切換完成狀態\n觸控板雙指張開或捏合　放大或縮小\nCtrl+加號 / 減號 / 0　放大、縮小、還原\nF7　拼寫與拼音建議\n關閉分頁時　Alt+Y 儲存　Alt+N 不儲存\n← / →　選擇按鈕　Enter 確認　Esc 取消\nAlt+F4　關閉並保留分頁',['關閉'])}
+function help(){promptBox(tr("Keyboard shortcuts"),tr("Ctrl+N / T   New tab     Ctrl+Shift+N   New window\nCtrl+O   Open     Ctrl+S   Save     Ctrl+Shift+S   Save as\nCtrl+Alt+S   Save all     Ctrl+P   Print\nCtrl+W   Close tab     Ctrl+Tab   Switch tabs\nCtrl+PgUp / PgDn   Previous / next tab\nTab / Shift+Tab   Indent / outdent\nCtrl+F   Find     Ctrl+H   Replace\nCtrl+B / I / K   Bold / italic / link\nCtrl+Shift+C / V   Copy / apply formatting\nCtrl+> / <   Change font size by 1 pt\n* or a number + Space   Start a list\n[] + Space   Checklist     Ctrl+Enter   Toggle task\nPinch to zoom     Ctrl++ / - / 0   Zoom in / out / reset\nF7   Spelling and pinyin\nAlt+Y / N   Save / discard when closing a tab\n← / →   Select     Enter   Confirm     Esc   Cancel\nAlt+F4   Close and keep tabs"),[tr("Close")])}
 const errors={'因該':'應該','以經':'已經','時侯':'時候','錯別自':'錯別字','在接在厲':'再接再厲','再接再勵':'再接再厲','必竟':'畢竟','帳號密馬':'帳號密碼','建意':'建議','拼因':'拼音','辨試':'辨識','既使':'即使','一但':'一旦','究境':'究竟','迫不急待':'迫不及待','名符其實':'名副其實','不徑而走':'不脛而走','默默無文':'默默無聞','一愁莫展':'一籌莫展','美侖美奐':'美輪美奐','不知所錯':'不知所措','無微不致':'無微不至','一如繼往':'一如既往','走頭無路':'走投無路','莫明其妙':'莫名其妙','不加思索':'不假思索','穿流不息':'川流不息','無可奈和':'無可奈何','不屈不饒':'不屈不撓','相形見拙':'相形見絀','津津樂到':'津津樂道','按步就班':'按部就班','不竟而走':'不脛而走','濫竽充術':'濫竽充數','前撲後繼':'前仆後繼','草管人命':'草菅人命','天長地九':'天長地久','廢寢忘時':'廢寢忘食','愚不可急':'愚不可及','自曝自棄':'自暴自棄','言簡意該':'言簡意賅','不言而遇':'不言而喻'};
 let issues=[],checkSeq=0;
 function checkSoon(){
@@ -1143,23 +1143,23 @@ function atWord(r){
 async function suggest(range=getRange()||current.range,x,y){
 
  const r=atWord(range)||issues[0]?.cloneRange(),word=r?.toString().trim();
- if(!word||word.length>40)return toast('請選取單字、中文詞語或拼音');
+ if(!word||word.length>40)return toast(tr("Select a word, Chinese phrase or pinyin."));
  const t=current,rect=r.getBoundingClientRect();focusEditor(r);
  const v=await ask('spell',{word});if(t!==current||r.toString().trim()!==word)return;
  const rows=[],used=new Set();
  function offer(s,hint){if(s&&s!==word&&!used.has(s)){used.add(s);rows.push([s,()=>{focusEditor(r);document.execCommand('insertText',false,s)},hint])}}
- if(Object.hasOwn(errors,word))offer(errors[word],'建議更正');
- for(const s of v.english)offer(s,'拼寫');
+ if(Object.hasOwn(errors,word))offer(errors[word],tr("Correction"));
+ for(const s of v.english)offer(s,tr("Spelling"));
  for(const [s,tone] of v.cn)offer(s,tone);
- if(v.tone)offer(v.tone,'轉成拼音');
- if(!rows.length)rows.push(['沒有其他建議']);
+ if(v.tone)offer(v.tone,tr("Convert to pinyin"));
+ if(!rows.length)rows.push([tr("No other suggestions")]);
  menu(x??rect.left,y??rect.bottom,rows)
 }
 function contextMenu(e){
  e.preventDefault();let r=getRange();if(!r||r.collapsed)r=document.caretRangeFromPoint(e.clientX,e.clientY);
  const a=atWord(r);
  if(a&&issues.some(i=>i.startContainer===a.startContainer&&i.startOffset===a.startOffset))return suggest(a,e.clientX,e.clientY);
- menu(e.clientX,e.clientY,[[ '拼寫與拼音建議',()=>suggest(r,e.clientX,e.clientY),'F7'],null,['剪下',()=>fmt('cut'),'Ctrl+X'],['複製',()=>fmt('copy'),'Ctrl+C'],['全部選取',()=>fmt('selectAll'),'Ctrl+A']])
+ menu(e.clientX,e.clientY,[[ tr("Spelling and pinyin"),()=>suggest(r,e.clientX,e.clientY),'F7'],null,[tr("Cut"),()=>fmt('cut'),'Ctrl+X'],[tr("Copy"),()=>fmt('copy'),'Ctrl+C'],[tr("Select all"),()=>fmt('selectAll'),'Ctrl+A']])
 }
 function apply(){
  const root=document.documentElement;
@@ -1207,7 +1207,7 @@ function find(replace=false){
  if(getSelection().toString())$('query').value=getSelection().toString();
  $('query').select()
 }
-$('findNext').onclick=()=>{const q=$('query').value;if(!q)return;focusEditor(current.range);if(!window.find(q,false,false,true,false,false,false))toast('找不到相符的文字')};
+$('findNext').onclick=()=>{const q=$('query').value;if(!q)return;focusEditor(current.range);if(!window.find(q,false,false,true,false,false,false))toast(tr("No matches found"))};
 $('replace').onclick=()=>{const r=current.range;if(r&&r.toString()&&r.toString().toLowerCase()===$('query').value.toLowerCase()){focusEditor(r);document.execCommand('insertText',false,$('replacement').value)}$('findNext').click()};
 $('query').onkeydown=e=>{if(e.key==='Enter')$('findNext').click()};
 $('dismiss').onclick=()=>{$('findbar').hidden=true;focusEditor(current.range)};
@@ -1314,10 +1314,10 @@ document.onkeydown=async e=>{
    if(k==='c'){
      const r=getRange();
      const source=r&&formatAt(r);
-     if(!source)return toast('請先選取來源文字');
-     copiedFormat=source;toast('已複製格式')
-   }else if(!copiedFormat)toast('請先按 Ctrl+Shift+C 複製格式');
-   else if(!brushTarget(true,copiedFormat))toast('請選取要套用格式的文字');
+     if(!source)return toast(tr("Select the source text first."));
+     copiedFormat=source;toast(tr("Formatting copied"))
+   }else if(!copiedFormat)toast(tr("Press Ctrl+Shift+C to copy formatting first."));
+   else if(!brushTarget(true,copiedFormat))toast(tr("Select text to format."));
    return
  }
  if(k==='v'&&e.target===ed()){clearTimeout(clipTimer);clipTimer=setTimeout(()=>insertFiles(null),170);return}
@@ -1331,11 +1331,27 @@ document.onkeydown=async e=>{
    tab:()=>switchTab(e.shiftKey?-1:1),
    pageup:()=>switchTab(-1),pagedown:()=>switchTab(1),
    '+':()=>scale(10),'=':()=>scale(10),'-':()=>scale(-10),'0':()=>scale(0),
-   g:async()=>{let {choice,text}=await promptBox('移至行','行號',['移至','取消'],'1');if(choice!==0)return;focusEditor();let s=getSelection();s.collapse(ed(),0);for(let i=1;i<Math.min(Number(text),100000);i++){let n=s.focusNode,p=s.focusOffset;s.modify('move','forward','line');if(n===s.focusNode&&p===s.focusOffset)break}s.modify('move','backward','lineboundary')},
+   g:async()=>{let {choice,text}=await promptBox(tr("Go to line"),tr("Line number"),[tr("Go"),tr("Cancel")],'1');if(choice!==0)return;focusEditor();let s=getSelection();s.collapse(ed(),0);for(let i=1;i<Math.min(Number(text),100000);i++){let n=s.focusNode,p=s.focusOffset;s.modify('move','forward','line');if(n===s.focusNode&&p===s.focusOffset)break}s.modify('move','backward','lineboundary')},
    '1':()=>select(tabs[0]),'2':()=>select(tabs[1]),'3':()=>select(tabs[2]),'4':()=>select(tabs[3]),'5':()=>select(tabs[4]),'6':()=>select(tabs[5]),'7':()=>select(tabs[6]),'8':()=>select(tabs[7]),'9':()=>select(tabs.at(-1))
  }[k];
  if(typeof fn==='function'){e.preventDefault();hideMenu();await fn()}
 };
+function setLanguage(value,save=false){
+ uiLanguage=prefs.language=['en','zh-Hans','zh-Hant'].includes(value)?value:'en';
+ if(save){try{localStorage.setItem('rustnote.language',uiLanguage)}catch{}}
+ document.documentElement.lang=uiLanguage;
+ $('language').value=uiLanguage;
+ translateChrome();
+ for(const t of tabs){
+   updateTab(t);
+   t.editor.setAttribute('aria-label',tr('Note content'));
+   t.tab.querySelector('button').title=tr('Close tab (Ctrl+W)');
+   for(const node of t.editor.querySelectorAll('figure [title],figure [aria-label]'))translateControl(node);
+ }
+}
+window.addEventListener('storage',e=>{
+ if(e.key==='rustnote.language' && e.newValue){setLanguage(e.newValue);apply()}
+});
 function initSettings(){
  if($('size').options.length)return;
  for(let n=6;n<=96;n++)$('size').add(new Option(n,n));
@@ -1343,7 +1359,7 @@ function initSettings(){
  for(const id of Object.keys(prefs)){
    const n=$(id);if(!n)continue;
    n.value=prefs[id];
-   n.onchange=()=>{prefs[id]=id==='size'?Math.min(96,Math.max(6,Number(n.value)||12)):n.value;if(id==='size')n.value=prefs.size;apply()}
+   n.onchange=()=>{prefs[id]=id==='size'?Math.min(96,Math.max(6,Number(n.value)||12)):n.value;if(id==='size')n.value=prefs.size;if(id==='language')setLanguage(n.value,true);apply()}
  }
 }
 // First frame lays out the editor. The next frame allows composition before
@@ -1355,7 +1371,8 @@ function showWhenPainted(){
 async function start(){
  const {session:s,max}=await ask('init');document.documentElement.classList.toggle('max',max);
  for(const id of Object.keys(prefs))if(typeof s.prefs?.[id]===typeof prefs[id])prefs[id]=s.prefs[id];
+ setLanguage(savedLanguage() || prefs.language);
  if(Number.isFinite(s.zoom))zoom=Math.min(400,Math.max(30,s.zoom));
  printSettings();apply();for(const t of s.tabs)addTab(t,false);if(!tabs.length)addTab({},false);select(tabs[s.i]||tabs[0]);loaded=true;showWhenPainted()
 }
-start().catch(e=>{showWhenPainted();return promptBox('無法載入筆記',String(e),['關閉']).then(()=>send('abort'))});
+start().catch(e=>{showWhenPainted();return promptBox(tr("Could not load notes"),String(e),[tr("Close")]).then(()=>send('abort'))});

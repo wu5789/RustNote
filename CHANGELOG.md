@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.2.24
+
+- Choose English (default), Simplified Chinese or Traditional Chinese under **Settings → Language**. Switch without restarting or changing note content.
+- RustNote remembers your language when you reopen the app.
+- The Windows updater now uses English prompts. Select your existing `RustNote.exe` when prompted.
+
 ## 0.2.23
 
 ### Checklists

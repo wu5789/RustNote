@@ -202,3 +202,8 @@ figure.resizing,figure:has(.mediaGrip:focus-visible){outline:1px solid var(--cya
  #menu.files button{padding-inline:7px}
  #menu.files small{font-size:11px}
 }
+
+#languageRow{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;gap:8px;flex-wrap:wrap}
+#language{font:inherit;background:#303030;color:inherit;border:1px solid #444;border-radius:4px;padding:5px 10px;width:min(198px,100%)}
+#language:focus-visible{outline:1px solid var(--cyan)}
+@media(max-width:410px){#fontFields label{flex-wrap:wrap;gap:5px;padding:8px 12px}#fontFields label:after{display:none}#fontFields select{appearance:auto;max-width:100%;padding-right:4px}#options{flex-wrap:wrap}}

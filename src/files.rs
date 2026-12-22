@@ -44,14 +44,23 @@ pub fn fonts() -> BTreeSet<String> {
     }
     list
 }
-fn dialog(h: HWND, kind: &str, initial: Option<&Path>) -> Option<(PathBuf, u32)> {
+fn dialog(lang: &str, h: HWND, kind: &str, initial: Option<&Path>) -> Option<(PathBuf, u32)> {
     let mut b = vec![0u16; 32768];
+    macro_rules! localized {
+        ($en:literal,$cn:literal,$tw:literal) => {
+            match lang {
+                "zh-Hans" => w!($cn),
+                "zh-Hant" => w!($tw),
+                _ => w!($en),
+            }
+        };
+    }
     let (filter,ext,title)=match kind{
-        "convert"=>(w!("RustNote 圖文筆記 (*.rnote)\0*.rnote\0"),w!("rnote"),w!("加入圖片或 PDF 前，請另存圖文筆記（原文字檔會保留）")),
-        "rich"=>(w!("RustNote 圖文筆記 (*.rnote)\0*.rnote\0純文字副本 (*.txt)\0*.txt\0"),w!(""),w!("另存新檔")),
-        "markdown"=>(w!("Markdown 檔案 (*.md;*.markdown)\0*.md;*.markdown\0純文字檔 (*.txt)\0*.txt\0所有檔案\0*.*\0"),w!(""),w!("另存新檔")),
-        "text"=>(w!("純文字檔 (*.txt)\0*.txt\0RustNote 圖文筆記 (*.rnote)\0*.rnote\0所有檔案\0*.*\0"),w!(""),w!("另存新檔")),
-        _=>(w!("支援的檔案\0*.txt;*.md;*.markdown;*.log;*.ini;*.csv;*.tsv;*.json;*.xml;*.yaml;*.yml;*.toml;*.cfg;*.srt;*.ass;*.lrc;*.lic;*.rnote;*.pdf;*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp;*.svg;*.tiff;*.tif;*.ico;*.avif\0文字檔 (*.txt)\0*.txt\0所有檔案\0*.*\0"),std::ptr::null(),w!("開啟檔案"))
+        "convert"=>(localized!("RustNote notes (*.rnote)\0*.rnote\0", "RustNote 图文笔记 (*.rnote)\0*.rnote\0", "RustNote 圖文筆記 (*.rnote)\0*.rnote\0"),w!("rnote"),localized!("Save as a RustNote file to add images or PDFs (the original file is kept)", "加入图片或 PDF 前，请另存图文笔记（原文本文件会保留）", "加入圖片或 PDF 前，請另存圖文筆記（原文字檔會保留）")),
+        "rich"=>(localized!("RustNote notes (*.rnote)\0*.rnote\0Plain text copy (*.txt)\0*.txt\0", "RustNote 图文笔记 (*.rnote)\0*.rnote\0纯文本副本 (*.txt)\0*.txt\0", "RustNote 圖文筆記 (*.rnote)\0*.rnote\0純文字副本 (*.txt)\0*.txt\0"),w!(""),localized!("Save as", "另存为", "另存新檔")),
+        "markdown"=>(localized!("Markdown files (*.md;*.markdown)\0*.md;*.markdown\0Plain text files (*.txt)\0*.txt\0All files\0*.*\0", "Markdown 文件 (*.md;*.markdown)\0*.md;*.markdown\0纯文本文件 (*.txt)\0*.txt\0所有文件\0*.*\0", "Markdown 檔案 (*.md;*.markdown)\0*.md;*.markdown\0純文字檔 (*.txt)\0*.txt\0所有檔案\0*.*\0"),w!(""),localized!("Save as", "另存为", "另存新檔")),
+        "text"=>(localized!("Plain text files (*.txt)\0*.txt\0RustNote notes (*.rnote)\0*.rnote\0All files\0*.*\0", "纯文本文件 (*.txt)\0*.txt\0RustNote 图文笔记 (*.rnote)\0*.rnote\0所有文件\0*.*\0", "純文字檔 (*.txt)\0*.txt\0RustNote 圖文筆記 (*.rnote)\0*.rnote\0所有檔案\0*.*\0"),w!(""),localized!("Save as", "另存为", "另存新檔")),
+        _=>(localized!("Supported files\0*.txt;*.md;*.markdown;*.log;*.ini;*.csv;*.tsv;*.json;*.xml;*.yaml;*.yml;*.toml;*.cfg;*.srt;*.ass;*.lrc;*.lic;*.rnote;*.pdf;*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp;*.svg;*.tiff;*.tif;*.ico;*.avif\0Text files (*.txt)\0*.txt\0All files\0*.*\0", "支持的文件\0*.txt;*.md;*.markdown;*.log;*.ini;*.csv;*.tsv;*.json;*.xml;*.yaml;*.yml;*.toml;*.cfg;*.srt;*.ass;*.lrc;*.lic;*.rnote;*.pdf;*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp;*.svg;*.tiff;*.tif;*.ico;*.avif\0文本文件 (*.txt)\0*.txt\0所有文件\0*.*\0", "支援的檔案\0*.txt;*.md;*.markdown;*.log;*.ini;*.csv;*.tsv;*.json;*.xml;*.yaml;*.yml;*.toml;*.cfg;*.srt;*.ass;*.lrc;*.lic;*.rnote;*.pdf;*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp;*.svg;*.tiff;*.tif;*.ico;*.avif\0文字檔 (*.txt)\0*.txt\0所有檔案\0*.*\0"),std::ptr::null(),localized!("Open", "打开文件", "開啟檔案"))
     };
     if let Some(path) = initial {
         let suggested = if kind == "convert" {
@@ -100,8 +109,8 @@ fn dialog(h: HWND, kind: &str, initial: Option<&Path>) -> Option<(PathBuf, u32)>
         )
     })
 }
-pub fn choose_open(h: HWND) -> Option<PathBuf> {
-    dialog(h, "open", None).map(|p| p.0)
+pub fn choose_open(h: HWND, lang: &str) -> Option<PathBuf> {
+    dialog(lang, h, "open", None).map(|p| p.0)
 }
 fn resolve_target(mut path: PathBuf, kind: &str, index: u32) -> Result<PathBuf, String> {
     let suffix = ext(&path);
@@ -135,16 +144,17 @@ fn resolve_target(mut path: PathBuf, kind: &str, index: u32) -> Result<PathBuf, 
         _ => {}
     }
     if mime(&path).is_some() {
-        return Err("請選擇文字檔或 .rnote 檔案".into());
+        return Err("Choose a text or .rnote file.".into());
     }
     Ok(path)
 }
 pub fn choose_save(
+    lang: &str,
     h: HWND,
     kind: &str,
     initial: Option<&Path>,
 ) -> Result<Option<(PathBuf, bool)>, String> {
-    let Some((raw, index)) = dialog(h, kind, initial) else {
+    let Some((raw, index)) = dialog(lang, h, kind, initial) else {
         return Ok(None);
     };
     let path = resolve_target(raw.clone(), kind, index)?;
@@ -169,7 +179,7 @@ pub fn encode_text(s: &str, encoding: &str) -> Vec<u8> {
 fn decode_text(bytes: Vec<u8>) -> Result<(String, &'static str), String> {
     if bytes.starts_with(&[255, 254]) || bytes.starts_with(&[254, 255]) {
         if bytes.len() % 2 != 0 {
-            return Err("UTF-16 文字不完整".into());
+            return Err("Incomplete UTF-16 text".into());
         }
         let little = bytes[0] == 255;
         let values: Vec<_> = bytes[2..]
@@ -183,12 +193,13 @@ fn decode_text(bytes: Vec<u8>) -> Result<(String, &'static str), String> {
             })
             .collect();
         return Ok((
-            String::from_utf16(&values).map_err(|_| "無法讀取 UTF-16 文字")?,
+            String::from_utf16(&values).map_err(|_| "Could not read UTF-16 text")?,
             if little { "utf16le" } else { "utf16be" },
         ));
     }
     Ok((
-        String::from_utf8(bytes).map_err(|_| "請開啟 UTF-8 或含 BOM 的 UTF-16 文字檔")?,
+        String::from_utf8(bytes)
+            .map_err(|_| "Choose a UTF-8 file or a UTF-16 file with a byte order mark.")?,
         "utf8",
     ))
 }
@@ -232,7 +243,7 @@ fn mime(path: &Path) -> Option<&'static str> {
     })
 }
 pub fn media(name: &str, mut bytes: Vec<u8>) -> Result<Value, String> {
-    let mut ty = mime(Path::new(name)).ok_or("不支援此格式")?;
+    let mut ty = mime(Path::new(name)).ok_or("Unsupported format")?;
     if ty == "image/tiff" {
         let img = image::load_from_memory(&bytes).map_err(|e| e.to_string())?;
         let mut out = io::Cursor::new(Vec::new());
@@ -250,7 +261,7 @@ pub fn read(path: &Path) -> Result<Value, String> {
         .is_ok_and(|m| m.is_file() && m.len() <= 64 * 1024 * 1024)
         && ext(path) != "rnote"
     {
-        return Err("單一檔案上限為 64 MB".into());
+        return Err("Each file must be 64 MB or smaller.".into());
     }
     let mut bytes = vec![];
     io::Read::read_to_end(&mut b, &mut bytes).map_err(|e| e.to_string())?;
@@ -261,14 +272,14 @@ pub fn read(path: &Path) -> Result<Value, String> {
     }
     let (s, encoding) = decode_text(bytes)?;
     if ext(path) == "rnote" {
-        let v: Value = serde_json::from_str(&s).map_err(|_| "圖文筆記格式錯誤")?;
+        let v: Value = serde_json::from_str(&s).map_err(|_| "Invalid RustNote file")?;
         if v["rustnote"] != 1 || !v["html"].is_string() {
-            return Err("無法讀取此版本的筆記".into());
+            return Err("Unsupported note version".into());
         }
         return Ok(json!({"path":path,"html":v["html"],"media":v["media"]}));
     }
     if s.contains('\0') {
-        return Err("無法當作文字開啟".into());
+        return Err("Could not open as text".into());
     }
     Ok(
         json!({"path":path,"encoding":encoding,"text":s.trim_start_matches('\u{feff}'),"bom":s.starts_with('\u{feff}'),"lf":s.contains('\n')&&!s.contains("\r\n")}),

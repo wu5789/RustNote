@@ -21,7 +21,7 @@ fn message(text: &str, style: u32) -> i32 {
         MessageBoxW(
             null_mut(),
             line.as_ptr(),
-            w!("RustNote 更新程式"),
+            w!("RustNote Updater"),
             style | MB_SETFOREGROUND,
         )
     }
@@ -35,7 +35,7 @@ fn is_regular(path: &Path, directory: bool) -> io::Result<bool> {
     };
     if info.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 || info.is_dir() != directory {
         return Err(io::Error::other(format!(
-            "路徑類型不符或使用連結，已停止更新。\n{}",
+            "Update stopped. Check for links or unexpected file types.\n{}",
             path.display()
         )));
     }
@@ -46,7 +46,12 @@ fn is_regular(path: &Path, directory: bool) -> io::Result<bool> {
 fn version(path: &Path) -> io::Result<(u32, u32)> {
     use std::os::windows::ffi::OsStrExt;
     let file: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
-    let err = || io::Error::other(format!("無法確認 RustNote 版本。\n{}", path.display()));
+    let err = || {
+        io::Error::other(format!(
+            "Cannot verify RustNote version.\n{}",
+            path.display()
+        ))
+    };
     unsafe {
         let n = GetFileVersionInfoSizeW(file.as_ptr(), null_mut());
         if n == 0 || n > 16 * 1024 * 1024 {
@@ -102,9 +107,9 @@ fn install(root: &Path) -> io::Result<ResultState> {
         is_regular(parent, true)?;
         let exists = is_regular(&path, false)?;
         let bytes = miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(compressed, size)
-            .map_err(|_| io::Error::other("更新檔案不完整，請重新下載。"))?;
+            .map_err(|_| io::Error::other("Incomplete update. Please download it again."))?;
         if bytes.len() != size {
-            return Err(io::Error::other("檔案大小不符。"));
+            return Err(io::Error::other("Unexpected file size."));
         }
         if !exists || fs::read(&path)? != bytes {
             changes.push((name, path, bytes, exists));
@@ -150,12 +155,12 @@ fn install(root: &Path) -> io::Result<ResultState> {
                 }
             }
             let state = if ok {
-                "已還原原有檔案。"
+                "Original files restored."
             } else {
-                "部分檔案無法還原，請從備份復原。"
+                "Some files could not be restored. Recover them from the backup."
             };
             return Err(io::Error::other(format!(
-                "{name} 更新失敗。{state}\n{e}\n備份位置\n{}",
+                "Failed to update {name}. {state}\n{e}\nBackup folder\n{}",
                 backup.display()
             )));
         }
@@ -179,8 +184,8 @@ fn choose_program() -> io::Result<Option<PathBuf>> {
     let mut file = vec![0u16; 32768];
     let mut ofn = OPENFILENAMEW {
         lStructSize: size_of::<OPENFILENAMEW>() as u32,
-        lpstrTitle: w!("請選擇原本的 RustNote.exe"),
-        lpstrFilter: w!("RustNote 主程式 (RustNote.exe)\0RustNote.exe\0"),
+        lpstrTitle: w!("Select your existing RustNote.exe"),
+        lpstrFilter: w!("RustNote (RustNote.exe)\0RustNote.exe\0"),
         nFilterIndex: 1,
         lpstrFile: file.as_mut_ptr(),
         nMaxFile: file.len() as u32,
@@ -194,7 +199,9 @@ fn choose_program() -> io::Result<Option<PathBuf>> {
     if unsafe { GetOpenFileNameW(&mut ofn) } == 0 {
         let code = unsafe { CommDlgExtendedError() };
         if code != 0 {
-            return Err(io::Error::other(format!("無法開啟檔案選擇視窗 ({code})")));
+            return Err(io::Error::other(format!(
+                "Could not open the file picker ({code})"
+            )));
         }
         return Ok(None);
     }
@@ -206,15 +213,6 @@ fn run() -> io::Result<()> {
     use std::os::windows::fs::OpenOptionsExt;
     let package = std::env::current_exe()?;
     let mut suggested = Vec::new();
-    if let Some(p) = std::env::var_os("USERPROFILE") {
-        suggested.push(
-            PathBuf::from(p)
-                .join("Desktop")
-                .join("000_應用程式")
-                .join("RustNote")
-                .join("RustNote.exe"),
-        );
-    }
     // A downloads folder may contain other RustNote releases. Only suggest
     // adjacent files when the enclosing directory is itself named RustNote.
     if let Some(dir) = package.parent().filter(|d| {
@@ -242,16 +240,18 @@ fn run() -> io::Result<()> {
             || fs::canonicalize(&choice)? == fs::canonicalize(&package)?
         {
             message(
-                "請選擇原本的 RustNote.exe 主程式。",
+                "Please select your existing RustNote.exe.",
                 MB_OK | MB_ICONINFORMATION,
             );
             continue;
         }
         let old = version(&choice)?;
         if old > version(&package)? {
-            return Err(io::Error::other("已安裝的版本較新，已取消更新以免降版。"));
+            return Err(io::Error::other(
+                "A newer version is installed. Update cancelled.",
+            ));
         }
-        let prompt=format!("要將 RustNote 更新至 {VERSION} 嗎？\n\n{}\n\n更新前會備份變動的程式檔。筆記和分頁會保留。\n選「否」可另選位置。",choice.display());
+        let prompt=format!("Update RustNote to {VERSION}?\n\n{}\n\nThe updater will back up changed files and keep your notes and tabs.\nChoose No to select another location.",choice.display());
         match message(&prompt, MB_YESNOCANCEL | MB_ICONQUESTION) {
             IDYES => break choice,
             IDNO => continue,
@@ -265,7 +265,7 @@ fn run() -> io::Result<()> {
             Ok(_) => break,
             Err(e) if matches!(e.raw_os_error(), Some(32 | 33 | 1224)) => {
                 if message(
-                    "請先關閉所有 RustNote 視窗，待筆記儲存後按「重試」。",
+                    "Close all RustNote windows, wait for your notes to save, then select Retry.",
                     MB_RETRYCANCEL | MB_ICONINFORMATION,
                 ) != IDRETRY
                 {
@@ -276,22 +276,23 @@ fn run() -> io::Result<()> {
         }
     }
     let status = match install(root)? {
-        ResultState::Installed => format!("已補回 RustNote {VERSION} 的缺少檔案。"),
+        ResultState::Installed => format!("Restored missing files for RustNote {VERSION}."),
         ResultState::Updated(backup) => format!(
-            "已更新至 RustNote {VERSION}。\n舊檔備份位置\n{}",
+            "Updated to RustNote {VERSION}.\nBackup folder\n{}",
             backup.display()
         ),
-        ResultState::Current => format!("已是 RustNote {VERSION}，檔案完整。"),
+        ResultState::Current => format!("RustNote {VERSION} is up to date."),
     };
     if message(
-        &format!("{status}\n\n現在開啟 RustNote 嗎？"),
+        &format!("{status}\n\nOpen RustNote now?"),
         MB_YESNO | MB_ICONINFORMATION,
     ) == IDYES
     {
-        Command::new(&exe)
-            .current_dir(root)
-            .spawn()
-            .map_err(|e| io::Error::other(format!("已完成更新，請手動開啟 RustNote.exe。\n{e}")))?;
+        Command::new(&exe).current_dir(root).spawn().map_err(|e| {
+            io::Error::other(format!(
+                "Update complete. Please start RustNote.exe manually.\n{e}"
+            ))
+        })?;
     }
     Ok(())
 }

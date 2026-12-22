@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory() as work:
                    env=dict(os.environ, RUSTNOTE_PAYLOAD=str(payload), RUSTNOTE_RELEASE=short), check=True)
     updater = out/f'RustNote-Update-{short}-x64.exe'
     shutil.copyfile(artifacts / 'rustnote-update.exe', updater)
-    assert 'RustNote 更新程式'.encode('utf-16-le') in updater.read_bytes()
+    assert 'RustNote Updater'.encode('utf-16-le') in updater.read_bytes()
     print(updater)
 (out / 'RustNote.exe').write_bytes(files['RustNote.exe'])
 for kind in ['Windows-x64', 'Source']:

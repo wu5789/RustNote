@@ -31,6 +31,7 @@ fn resource(path: &str) -> Response<Cow<'static, [u8]>> {
         ),
         "/style.css" => ("text/css", include_bytes!("../ui/style.css")),
         "/lists.js" => ("text/javascript", include_bytes!("../ui/lists.js")),
+        "/i18n.js" => ("text/javascript", include_bytes!("../ui/i18n.js")),
         "/app.js" => ("text/javascript", include_bytes!("../ui/app.js")),
         "/purify.min.js" => ("text/javascript", include_bytes!("../ui/purify.min.js")),
         "/pdf.min.mjs" => ("text/javascript", include_bytes!("../ui/pdf.min.mjs")),
@@ -113,17 +114,17 @@ impl App {
             },
             "recent" => return Ok(json!(recent::list(&self.session))),
             "clearRecent" => {
-                recent::update(&self.session, None).map_err(|_| "無法清除最近使用的清單")?
+                recent::update(&self.session, None).map_err(|_| "Could not clear recent files")?
             }
             "open" | "openRecent" => {
                 let chosen = if v["cmd"] == "openRecent" {
-                    let path = PathBuf::from(v["path"].as_str().ok_or("請選擇檔案")?);
+                    let path = PathBuf::from(v["path"].as_str().ok_or("Select a file")?);
                     if !recent::list(&self.session).contains(&path) {
-                        return Err("最近使用的清單已變更，請重新選取。".into());
+                        return Err("Recent files changed. Select the file again.".into());
                     }
                     Some(path)
                 } else {
-                    files::choose_open(h)
+                    files::choose_open(h, v["language"].as_str().unwrap_or("en"))
                 };
                 if let Some(path) = chosen {
                     let res = files::read(&path)?;
@@ -137,10 +138,10 @@ impl App {
             "clipboard" => return files::clipboard(h).map(Value::from),
             "convert" => {
                 return files::media(
-                    "圖片.tiff",
+                    "Image.tiff",
                     STANDARD
                         .decode(v["data"].as_str().unwrap_or(""))
-                        .map_err(|_| "無法讀取圖片")?,
+                        .map_err(|_| "Could not read image")?,
                 )
             }
             "saveTarget" => {
@@ -158,7 +159,12 @@ impl App {
                     .as_str()
                     .map(PathBuf::from)
                     .filter(|p| self.allowed.contains(p));
-                if let Some((path, overwrite)) = files::choose_save(h, kind, initial.as_deref())? {
+                if let Some((path, overwrite)) = files::choose_save(
+                    v["language"].as_str().unwrap_or("en"),
+                    h,
+                    kind,
+                    initial.as_deref(),
+                )? {
                     self.pending = Some(path.clone());
                     return Ok(
                         json!({"path":path,"rich":files::ext(&path)=="rnote","overwrite":overwrite}),
@@ -166,7 +172,7 @@ impl App {
                 }
             }
             "save" => {
-                let path = PathBuf::from(v["path"].as_str().ok_or("請選擇儲存位置")?);
+                let path = PathBuf::from(v["path"].as_str().ok_or("Choose a save location")?);
                 let rich = v["rich"] == true;
                 let permitted = if v["chosen"] == true {
                     self.pending.take().as_ref() == Some(&path)
@@ -174,9 +180,9 @@ impl App {
                     self.allowed.contains(&path)
                 };
                 if !permitted || (files::ext(&path) == "rnote") != rich {
-                    return Err("請重新選擇檔案格式及位置".into());
+                    return Err("Choose a file type and location again".into());
                 }
-                let data = v["data"].as_str().ok_or("沒有內容")?;
+                let data = v["data"].as_str().ok_or("No content")?;
                 if !rich && matches!(v["encoding"].as_str(), Some("utf16le" | "utf16be")) {
                     files::write(
                         &path,
@@ -210,8 +216,9 @@ fn main() {
     }
 }
 fn run() -> Result<(), String> {
-    let dir = PathBuf::from(std::env::var_os("LOCALAPPDATA").ok_or("找不到應用程式資料夾")?)
-        .join("RustNote");
+    let dir =
+        PathBuf::from(std::env::var_os("LOCALAPPDATA").ok_or("Application data folder missing")?)
+            .join("RustNote");
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let incoming: Vec<PathBuf> = std::env::args_os()
         .skip(1)
@@ -261,7 +268,7 @@ fn run() -> Result<(), String> {
         }
         slot += 1;
         if slot > 100 {
-            return Err("目前無法再開新視窗".into());
+            return Err("Cannot open another window".into());
         }
     };
     let from = if file.exists() || slot > 0 {
@@ -271,7 +278,7 @@ fn run() -> Result<(), String> {
     };
     let mut initial: Value = if from.exists() {
         serde_json::from_slice(&fs::read(from).map_err(|e| e.to_string())?)
-            .map_err(|_| "工作階段無法讀取，已保留原檔。")?
+            .map_err(|_| "Cannot read session. Original file kept.")?
     } else {
         json!({"tabs":[]})
     };
@@ -287,7 +294,7 @@ fn run() -> Result<(), String> {
         return Ok(());
     }
     if !initial["tabs"].is_array() {
-        return Err("工作階段格式錯誤，已保留原檔。".into());
+        return Err("Invalid session. Original file kept.".into());
     }
     let bounds = serde_json::from_value::<placement::Placement>(initial["placement"].take()).ok();
     // Read the attachment cache in parallel with WebView2 process startup.
@@ -297,7 +304,7 @@ fn run() -> Result<(), String> {
         let mut allowed = HashSet::new();
         let tabs = initial["tabs"]
             .as_array_mut()
-            .ok_or("工作階段格式錯誤，已保留原檔。")?;
+            .ok_or("Invalid session. Original file kept.")?;
         for tab in tabs.iter() {
             if let Some(path) = tab["path"].as_str() {
                 allowed.insert(PathBuf::from(path));
@@ -380,10 +387,12 @@ fn run() -> Result<(), String> {
         .with_url("rustnote://localhost/")
         .build(&window)
         .map_err(|e| {
-            format!("無法啟動 RustNote，請檢查 Microsoft Edge WebView2 Runtime 是否已安裝。\n{e}")
+            format!("RustNote could not start. Check that Microsoft Edge WebView2 Runtime is installed.\n{e}")
         })?;
     launch.prepare_host(&window);
-    let (initial, allowed) = restoring.join().map_err(|_| "無法還原工作階段")??;
+    let (initial, allowed) = restoring
+        .join()
+        .map_err(|_| "Could not restore session")??;
     let mut app = App {
         session: file,
         allowed,
