@@ -6,11 +6,26 @@
 <p align="center"><strong>A compact Windows notepad built with Rust.</strong><br>
 Keep a screenshot, a checklist and the text that explains them in one file.</p>
 <p align="center">
-  <a href="https://github.com/wu5789/RustNote/releases/latest"><strong>Download for Windows x64</strong></a> ·
+  <a href="https://raw.githubusercontent.com/wu5789/RustNote/eade99551f3831673c8df601f3b77f2c5ba84b77/v0.2.23/RustNote-0.2.23-Windows-x64.zip"><strong>Download RustNote 0.2.23 for Windows x64 (ZIP)</strong></a> ·
+  <a href="https://github.com/wu5789/RustNote/releases/latest">Release notes</a> ·
   <a href="samples/Field-notes.rnote">Sample note</a> ·
   <a href="docs/guide.md">User guide</a> ·
   <a href="#build-from-source">Build from source</a>
 </p>
+
+## Which file should I download?
+
+**First time using RustNote?** You only need the [Windows x64 ZIP](https://raw.githubusercontent.com/wu5789/RustNote/eade99551f3831673c8df601f3b77f2c5ba84b77/v0.2.23/RustNote-0.2.23-Windows-x64.zip). Right-click it, choose **Extract All**, then open the extracted `RustNote` folder and run `RustNote.exe`. Keep the files together, including `WebView2Loader.dll`.
+
+Requires Windows 10 or 11 (x64) and the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Menus are in Traditional Chinese.
+
+| File | When to use it |
+| --- | --- |
+| [**RustNote-0.2.23-Windows-x64.zip**](https://raw.githubusercontent.com/wu5789/RustNote/eade99551f3831673c8df601f3b77f2c5ba84b77/v0.2.23/RustNote-0.2.23-Windows-x64.zip) | **First download.** Contains the complete Windows app, ready to run after extraction. |
+| [RustNote-Update-0.2.23-x64.exe](https://raw.githubusercontent.com/wu5789/RustNote/eade99551f3831673c8df601f3b77f2c5ba84b77/v0.2.23/RustNote-Update-0.2.23-x64.exe) | **Updating an older version.** Close RustNote, run the updater and confirm the folder containing your existing `RustNote.exe`. |
+| [SHA256SUMS.txt](https://raw.githubusercontent.com/wu5789/RustNote/eade99551f3831673c8df601f3b77f2c5ba84b77/v0.2.23/SHA256SUMS.txt) | **Optional verification.** Compare the SHA-256 hash of the Windows ZIP or updater with the value in this file. |
+| [RustNote-0.2.23.zip](https://github.com/wu5789/RustNote/archive/refs/tags/v0.2.23.zip) | **Source code (zip).** For developers who want to inspect or [build RustNote](#build-from-source). Contains no ready-to-run app. |
+| [RustNote-0.2.23.tar.gz](https://github.com/wu5789/RustNote/archive/refs/tags/v0.2.23.tar.gz) | **Source code (tar.gz).** The same source files packaged for tools such as `tar`. Choose either source archive. |
 
 ## Why RustNote?
 
@@ -36,14 +51,7 @@ The screenshots use English interface labels for this introduction. The current 
 
 </details>
 
-## Get started
-
-**Windows 10 or 11, x64** · [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)
-
-| Download from [Releases](https://github.com/wu5789/RustNote/releases/latest) | When to use it |
-| --- | --- |
-| [**RustNote-0.2.23-Windows-x64.zip**](https://raw.githubusercontent.com/wu5789/RustNote/eade99551f3831673c8df601f3b77f2c5ba84b77/v0.2.23/RustNote-0.2.23-Windows-x64.zip) | First install. Extract the entire folder and run `RustNote.exe`. Keep `WebView2Loader.dll` beside it. |
-| [**RustNote-Update-0.2.23-x64.exe**](https://raw.githubusercontent.com/wu5789/RustNote/eade99551f3831673c8df601f3b77f2c5ba84b77/v0.2.23/RustNote-Update-0.2.23-x64.exe) | Existing installation. Close RustNote, run the updater and confirm the location of your current `RustNote.exe`. |
+## Session storage
 
 RustNote exits when you close the last window. It restores tabs from local session files. **These files are unencrypted**, including drafts and attachments. See [storage and backups](docs/guide.md#storage-and-backups) before using a shared computer.
 
