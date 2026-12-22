@@ -16,6 +16,7 @@ jobs:
       - run: xcrun swiftc -swift-version 5 -target arm64-apple-macosx14.0 -import-objc-header macos/core.h -typecheck macos/main.swift
       - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - uses: actions/cache@v5
+        id: build-cache
         with:
           path: |
             ~/.cargo/registry
@@ -23,6 +24,14 @@ jobs:
           key: mac-arm-v1-${{ hashFiles('macos/Cargo.lock') }}
       - run: cargo test --locked --target x86_64-apple-darwin --manifest-path macos/Cargo.toml
       - run: cargo build --locked --target x86_64-apple-darwin --manifest-path macos/Cargo.toml
+      - run: cargo build --locked --release --target aarch64-apple-darwin --manifest-path macos/Cargo.toml
+      - uses: actions/cache/save@v5
+        if: steps.build-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/registry
+            macos/target
+          key: mac-arm-v1-${{ hashFiles('macos/Cargo.lock') }}
       - run: bash macos/build.sh
       - uses: actions/upload-artifact@v6
         with:

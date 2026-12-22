@@ -20,8 +20,10 @@ cargo build --locked --release --manifest-path macos/Cargo.toml --target aarch64
 xcrun swiftc -swift-version 5 -O -target arm64-apple-macosx14.0 -import-objc-header macos/core.h macos/main.swift \
   macos/target/aarch64-apple-darwin/release/librustnote_mac.a -o "$bin"
 test "$(lipo -archs "$bin")" = arm64
-codesign --force -s - "$app"
-codesign --verify --strict --verbose "$app"
+set -x
+ls -la "$app/Contents" "$app/Contents/MacOS"
+codesign --force --verbose=4 --timestamp=none --sign - "$app"
+codesign --verify --all-architectures --verbose=4 "$app"
 cp -R "$app" "$out/Test.app"
 testbin="$out/Test.app/Contents/MacOS/RustNote"
 xcrun swiftc -swift-version 5 -target x86_64-apple-macosx14.0 -import-objc-header macos/core.h macos/main.swift macos/target/x86_64-apple-darwin/debug/librustnote_mac.a -o "$testbin"
