@@ -8,7 +8,7 @@
 </p>
 <p align="center">
   <strong><a href="https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-0.2.25-Windows-x64.zip">Download RustNote 0.2.25 for Windows x64 (ZIP)</a></strong><br>
-  <a href="https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-Update-0.2.25-x64.exe">Update Windows</a> ·
+  <a href="https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-0.2.25-Windows-x64-Update.exe">Update Windows</a> ·
   <a href="docs/guide.md">User guide</a> ·
   <a href="https://github.com/wu5789/RustNote/releases/latest">Release notes</a>
 </p>
@@ -31,7 +31,7 @@ The Mac port targets Apple silicon and Intel. The original source archives under
 | File | When to use it |
 | --- | --- |
 | [**RustNote-0.2.25-Windows-x64.zip**](https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-0.2.25-Windows-x64.zip) | **First download.** Contains the complete Windows app, ready to run after extraction. |
-| [RustNote-Update-0.2.25-x64.exe](https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-Update-0.2.25-x64.exe) | **Updating an older version.** Close RustNote, run the updater, select your existing `RustNote.exe` and confirm the destination. |
+| [RustNote-0.2.25-Windows-x64-Update.exe](https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-0.2.25-Windows-x64-Update.exe) | **Updating an older version.** Close RustNote, run the updater, select your existing `RustNote.exe` and confirm the destination. |
 | [SHA256SUMS.txt](https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/SHA256SUMS.txt) | **Optional verification.** Compare the SHA-256 hash of the Windows ZIP or updater with the value in this file. |
 | [RustNote-0.2.25.zip](https://github.com/wu5789/RustNote/archive/refs/tags/v0.2.25.zip) | **Source code (zip).** For developers who want to inspect or [build RustNote](docs/development.md). Contains no ready-to-run app. |
 | [RustNote-0.2.25.tar.gz](https://github.com/wu5789/RustNote/archive/refs/tags/v0.2.25.tar.gz) | **Source code (tar.gz).** The same source files packaged for tools such as `tar`. Choose either source archive. |

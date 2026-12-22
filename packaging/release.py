@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory() as work:
     payload.write_text('&[\n' + ',\n'.join(entries) + '\n]', encoding='utf-8')
     subprocess.run(build + ['--manifest-path', 'packaging/Cargo.toml', '--target-dir', target_dir],
                    env=dict(os.environ, RUSTNOTE_PAYLOAD=str(payload), RUSTNOTE_RELEASE=short), check=True)
-    updater = out/f'RustNote-Update-{short}-x64.exe'
+    updater = out/f'RustNote-{short}-Windows-x64-Update.exe'
     shutil.copyfile(artifacts / 'rustnote-update.exe', updater)
     assert 'RustNote Updater'.encode('utf-16-le') in updater.read_bytes()
     print(updater)
