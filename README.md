@@ -8,7 +8,7 @@
   Keep text, screenshots, PDFs and checklists together in one file.
 </p>
 <p align="center">
-  <strong><a href="https://github.com/wu5789/RustNote/actions/workflows/macos.yml">macOS build status</a> &nbsp; · &nbsp; <a href="https://github.com/wu5789/RustNote/releases/download/v0.2.25/RustNote-0.2.25-Windows-x64.zip">Windows x64</a></strong><br>
+  <strong><a href="https://github.com/wu5789/RustNote/releases/download/v0.2.25/RustNote-0.2.25-macOS-AppleSilicon.zip">macOS Apple Silicon</a> &nbsp; · &nbsp; <a href="https://github.com/wu5789/RustNote/releases/download/v0.2.25/RustNote-0.2.25-Windows-x64.zip">Windows x64</a></strong><br>
   <a href="docs/guide.md">User guide</a> · <a href="https://github.com/wu5789/RustNote/releases/tag/v0.2.25">Release notes</a>
 </p>
 
@@ -16,7 +16,7 @@
 
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| macOS 14+ · Apple silicon | [Build in progress](https://github.com/wu5789/RustNote/actions/workflows/macos.yml) | The ZIP will appear in Assets after the launch test passes. |
+| macOS 14+ · Apple silicon | [RustNote-0.2.25-macOS-AppleSilicon.zip](https://github.com/wu5789/RustNote/releases/download/v0.2.25/RustNote-0.2.25-macOS-AppleSilicon.zip) | Extract the ZIP and drag `RustNote.app` to Applications. |
 | Windows 10 or 11 · x64 | [RustNote-0.2.25-Windows-x64.zip](https://github.com/wu5789/RustNote/releases/download/v0.2.25/RustNote-0.2.25-Windows-x64.zip) | Choose **Extract All** and run `RustNote.exe` from the extracted folder. |
 | Windows · Update an older version | [RustNote-0.2.25-Windows-x64-Update.exe](https://github.com/wu5789/RustNote/releases/download/v0.2.25/RustNote-0.2.25-Windows-x64-Update.exe) | Close RustNote, run the updater and select your existing `RustNote.exe`. |
 
@@ -29,7 +29,7 @@
 <details>
 <summary>Verify a download or build from source</summary>
 
-Compare your file’s SHA-256 hash with the [Windows checksums](https://github.com/wu5789/RustNote/releases/download/v0.2.25/RustNote-0.2.25-Windows-x64.sha256).
+Compare your file’s SHA-256 hash with the [Windows checksums](https://github.com/wu5789/RustNote/releases/download/v0.2.25/RustNote-0.2.25-Windows-x64.sha256) or the [Mac checksum](https://github.com/wu5789/RustNote/releases/download/v0.2.25/RustNote-0.2.25-macOS-AppleSilicon.zip.sha256).
 
 The **Source code** ZIP and TAR.GZ archives in Assets contain the same developer files from the original Windows release. For both platforms, use the [current source](https://github.com/wu5789/RustNote/archive/refs/heads/main.zip) and [build guide](https://github.com/wu5789/RustNote/blob/main/docs/development.md).
 
