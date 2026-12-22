@@ -1,0 +1,43 @@
+# RustNote user guide
+
+## Working with tabs
+
+Close a window with Alt+F4 to keep its tabs for the next launch. Ctrl+W closes one tab and asks about unsaved changes. Drag a tab to reorder it.
+
+| Keys | Action |
+| --- | --- |
+| Ctrl+N · Ctrl+Shift+N | New tab · new window |
+| Ctrl+PgUp · Ctrl+PgDn | Previous tab · next tab |
+| Ctrl+O · Ctrl+S · Ctrl+Shift+S | Open · save · save as |
+| Ctrl+Alt+S | Save all |
+| Ctrl+F · Ctrl+H · Ctrl+G | Find · replace · go to line |
+| Ctrl+Shift+C · Ctrl+Shift+V | Copy formatting · apply formatting |
+| Ctrl+> · Ctrl+< | Increase · decrease font size |
+| Ctrl++ · Ctrl+- · Ctrl+0 | Zoom in · zoom out · reset zoom |
+| F7 | Show spelling suggestions for a selection |
+
+## Lists
+
+Type a marker at the beginning of a line, then press Space.
+
+| Marker | Result |
+| --- | --- |
+| `*` | Bulleted item |
+| `3.` | Numbering beginning at 3 |
+| `b.` | Alphabetic numbering beginning at b |
+| `i.` | Lowercase Roman numerals |
+| `[]` | Unchecked task |
+
+Enter continues a list. On an empty item, Enter moves up a level or leaves the list. Use Tab and Shift+Tab on one item or a selection. Numbered lists cycle through decimal, alphabetic and Roman markers.
+
+Click a checkbox or press Ctrl+Enter. With several tasks selected, Ctrl+Enter completes them together or clears them if all are done. Text export represents tasks as `[ ]` and `[x]`.
+
+## Images and PDFs
+
+Paste from the clipboard or drag a file into a note. Each attachment can be up to 64 MB. Drag the right edge to resize, then double-click the handle to reset. PDF previews have page controls. Printing includes the displayed PDF page only.
+
+A saved .rnote is a JSON document with formatted content and embedded attachments. A text copy drops styling and attachments. Keep the .rnote if you need to edit them again.
+
+## Storage and backups
+
+Close all windows and back up the entire `%LOCALAPPDATA%\RustNote` directory. This keeps the workspace files, media directories and recent file history together. Session files are unencrypted. Back up your saved documents separately.
