@@ -24,7 +24,7 @@ for cpu in arm64 x86_64; do
 done
 bin="$app/Contents/MacOS/RustNote"
 lipo -create "$out/arm64" "$out/x86_64" -output "$bin"
-lipo -verify_arch arm64 x86_64 "$bin"
+lipo "$bin" -verify_arch arm64 x86_64
 codesign --force -s - "$app"
 codesign --verify --strict --verbose "$app"
 "$bin" --smoke-test
