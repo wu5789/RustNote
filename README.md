@@ -4,20 +4,24 @@
 
 <h1 align="center">RustNote</h1>
 <p align="center">
-  A Windows notepad built with Rust. Keep text, screenshots, PDFs and checklists in one file.
+  A desktop notepad built with Rust. Keep text, screenshots, PDFs and checklists in one file.
 </p>
 <p align="center">
   <strong><a href="https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-0.2.25-Windows-x64.zip">Download RustNote 0.2.25 for Windows x64 (ZIP)</a></strong><br>
-  <a href="https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-Update-0.2.25-x64.exe">Update an existing installation</a> ·
+  <a href="https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-Update-0.2.25-x64.exe">Update Windows</a> ·
   <a href="docs/guide.md">User guide</a> ·
   <a href="https://github.com/wu5789/RustNote/releases/latest">Release notes</a>
 </p>
 
 ## Get started
 
-**New to RustNote?** Download only [RustNote-0.2.25-Windows-x64.zip](https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-0.2.25-Windows-x64.zip). Right-click the ZIP, choose **Extract All**, then open the extracted `RustNote` folder and run `RustNote.exe`. Keep the folder intact.
+**Windows 10 or 11 (x64)** Download only [RustNote-0.2.25-Windows-x64.zip](https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-0.2.25-Windows-x64.zip). Right-click the ZIP, choose **Extract All**, then open the extracted `RustNote` folder and run `RustNote.exe`. Keep the folder intact.
 
-Requires Windows 10 or 11 (x64) and the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+Requires the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+
+**macOS 14 or later** · [Mac build guide](macos/README.md) · [Build status](https://github.com/wu5789/RustNote/actions/workflows/macos.yml)
+
+The Mac port targets Apple silicon and Intel. The original source archives under the Windows release tag predate this port.
 
 **Language** — English is the default. Open **Settings → Language** to choose English, 简体中文 (Simplified Chinese) or 繁體中文 (Traditional Chinese). The interface changes immediately and remembers your choice.
 
@@ -32,7 +36,7 @@ Requires Windows 10 or 11 (x64) and the [Microsoft Edge WebView2 Runtime](https:
 | [RustNote-0.2.25.zip](https://github.com/wu5789/RustNote/archive/refs/tags/v0.2.25.zip) | **Source code (zip).** For developers who want to inspect or [build RustNote](docs/development.md). Contains no ready-to-run app. |
 | [RustNote-0.2.25.tar.gz](https://github.com/wu5789/RustNote/archive/refs/tags/v0.2.25.tar.gz) | **Source code (tar.gz).** The same source files packaged for tools such as `tar`. Choose either source archive. |
 
-GitHub lists both source archives under **Assets**. Use the Windows x64 ZIP above to run the app.
+GitHub lists both source archives under **Assets**. Use the Windows x64 ZIP above to run the Windows app.
 
 </details>
 
