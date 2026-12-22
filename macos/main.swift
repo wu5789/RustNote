@@ -31,6 +31,7 @@ let host=Host()
 final class Host:NSObject,NSApplicationDelegate {
     var windows:[String:Editor]=[:]
     var quitting=false
+    var closingIDs=[String]()
     var pending=[URL]()
     func create(_ id:String=UUID().uuidString)->Editor {
         let w=Editor(id)
@@ -76,21 +77,20 @@ final class Host:NSObject,NSApplicationDelegate {
     }
     func applicationShouldTerminate(_ sender:NSApplication)->NSApplication.TerminateReply{
         if windows.isEmpty{return .terminateNow}
+        closingIDs=Array(windows.keys)
         quitting=true
-        for w in windows.values {w.stop()}
+        for w in Array(windows.values) {w.stop()}
         return .terminateCancel
     }
     func closed(_ editor:Editor){
         if !smoke && (quitting || windows.count==1) {
-            if !quitting || !windows.values.contains(where:{$0.finished}) {
-                UserDefaults.standard.set(Array(windows.keys),forKey:"openWindows")
-            }
+            UserDefaults.standard.set(quitting ? closingIDs : [editor.id],forKey:"openWindows")
         }
         editor.finished=true
         editor.web.configuration.userContentController.removeScriptMessageHandler(forName:"rustnote")
         editor.win.close()
-        if !quitting{windows.removeValue(forKey:editor.id)}
-        if windows.values.allSatisfy({$0.finished}) {windows.removeAll();app.terminate(nil)}
+        windows.removeValue(forKey:editor.id)
+        if windows.isEmpty {app.terminate(nil)}
     }
 }
 
@@ -115,7 +115,7 @@ final class Editor:NSObject,NSWindowDelegate,WKScriptMessageHandler,WKNavigation
         win.title="RustNote";win.delegate=self;win.isReleasedWhenClosed=false
         win.minSize=NSSize(width:260,height:310);win.appearance=NSAppearance(named:.darkAqua)
         win.backgroundColor=NSColor(white:0.115,alpha:1);web.underPageBackgroundColor=win.backgroundColor
-        win.contentView=web;win.center();win.setFrameAutosaveName("RustNote-"+id)
+        win.contentView=web;web.autoresizingMask=[.width,.height];win.center();win.setFrameAutosaveName("RustNote-"+id)
         web.navigationDelegate=self
         web.configuration.userContentController.add(self,name:"rustnote")
     }
@@ -125,6 +125,7 @@ final class Editor:NSObject,NSWindowDelegate,WKScriptMessageHandler,WKNavigation
     }
     func windowShouldClose(_ sender:NSWindow)->Bool{stop();return false}
     func stop(){
+        if !ready {host.closed(self);return}
         if !finished {web.evaluateJavaScript("if(window.quit)window.quit()")}
     }
     func send(_ function:String,_ data:JSON){
