@@ -207,3 +207,11 @@ figure.resizing,figure:has(.mediaGrip:focus-visible){outline:1px solid var(--cya
 #language{font:inherit;background:#303030;color:inherit;border:1px solid #444;border-radius:4px;padding:5px 10px;width:min(198px,100%)}
 #language:focus-visible{outline:1px solid var(--cyan)}
 @media(max-width:410px){#fontFields label{flex-wrap:wrap;gap:5px;padding:8px 12px}#fontFields label:after{display:none}#fontFields select{appearance:auto;max-width:100%;padding-right:4px}#options{flex-wrap:wrap}}
+#menu.exportMenu{width:min(270px,calc(100vw - 12px))}
+#menu.exportMenu button:disabled{font-size:12px;color:#bbb}
+#exportSheet{position:fixed;top:0;left:-10000px;width:824px;padding:32px;background:#fff;color:#141414}
+@media print{
+ body:has(#exportSheet)>:not(#exportSheet){display:none!important}
+ #exportSheet{position:static;width:auto;padding:0}
+ #exportSheet img{max-height:85vh;object-fit:contain;object-position:left}
+}

@@ -729,14 +729,14 @@ function hydrate(t){
      let pdf,rendering=false;
      async function page(n){
        if(!pdf||rendering)return;
-       rendering=true;
+       rendering=true;canvas.dataset.ready="";
        try{
          n=Math.max(1,Math.min(pdf.numPages,n));
          const p=await pdf.getPage(n);const base=p.getViewport({scale:1});
          const viewport=p.getViewport({scale:Math.min(2.5,1600/base.width,3000/base.height)});
          canvas.width=viewport.width;canvas.height=viewport.height;canvas.style.width='100%';
          await p.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
-         m.page=n;counter.textContent=n+' / '+pdf.numPages;left.disabled=n<=1;right.disabled=n>=pdf.numPages;schedule()
+         canvas.dataset.ready=String(n);m.page=n;counter.textContent=n+' / '+pdf.numPages;left.disabled=n<=1;right.disabled=n>=pdf.numPages;schedule()
        }catch(e){counter.textContent=tr("Cannot display this page")}finally{rendering=false}
      }
      const left=button('‹',()=>page(m.page-1));tools.append(counter);const right=button('›',()=>page(m.page+1));
@@ -921,6 +921,7 @@ function showFileMenu(keyboard=false){
    [tr("Save"),()=>save(),'Ctrl+S'],
    [tr("Save as"),()=>save(current,true),'Ctrl+Shift+S'],
    [tr("Save all"),saveAll,'Ctrl+Alt+S'],null,
+   [tr("Export a copy"),showExports,"›"],
    [tr("Page setup"),pageSetup],
    [tr("Print"),()=>window.print(),'Ctrl+P'],null,
    [tr("Close tab"),()=>closeTab(current),'Ctrl+W'],

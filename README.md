@@ -7,15 +7,15 @@
   A Windows notepad built with Rust. Keep text, screenshots, PDFs and checklists in one file.
 </p>
 <p align="center">
-  <strong><a href="https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.24/RustNote-0.2.24-Windows-x64.zip">Download RustNote 0.2.24 for Windows x64 (ZIP)</a></strong><br>
-  <a href="https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.24/RustNote-Update-0.2.24-x64.exe">Update an existing installation</a> ·
+  <strong><a href="https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-0.2.25-Windows-x64.zip">Download RustNote 0.2.25 for Windows x64 (ZIP)</a></strong><br>
+  <a href="https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-Update-0.2.25-x64.exe">Update an existing installation</a> ·
   <a href="docs/guide.md">User guide</a> ·
   <a href="https://github.com/wu5789/RustNote/releases/latest">Release notes</a>
 </p>
 
 ## Get started
 
-**New to RustNote?** Download only [RustNote-0.2.24-Windows-x64.zip](https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.24/RustNote-0.2.24-Windows-x64.zip). Right-click the ZIP, choose **Extract All**, then open the extracted `RustNote` folder and run `RustNote.exe`. Keep the folder intact.
+**New to RustNote?** Download only [RustNote-0.2.25-Windows-x64.zip](https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-0.2.25-Windows-x64.zip). Right-click the ZIP, choose **Extract All**, then open the extracted `RustNote` folder and run `RustNote.exe`. Keep the folder intact.
 
 Requires Windows 10 or 11 (x64) and the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
 
@@ -26,11 +26,11 @@ Requires Windows 10 or 11 (x64) and the [Microsoft Edge WebView2 Runtime](https:
 
 | File | When to use it |
 | --- | --- |
-| [**RustNote-0.2.24-Windows-x64.zip**](https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.24/RustNote-0.2.24-Windows-x64.zip) | **First download.** Contains the complete Windows app, ready to run after extraction. |
-| [RustNote-Update-0.2.24-x64.exe](https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.24/RustNote-Update-0.2.24-x64.exe) | **Updating an older version.** Close RustNote, run the updater, select your existing `RustNote.exe` and confirm the folder containing your existing `RustNote.exe`. |
-| [SHA256SUMS.txt](https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.24/SHA256SUMS.txt) | **Optional verification.** Compare the SHA-256 hash of the Windows ZIP or updater with the value in this file. |
-| [RustNote-0.2.24.zip](https://github.com/wu5789/RustNote/archive/refs/tags/v0.2.24.zip) | **Source code (zip).** For developers who want to inspect or [build RustNote](docs/development.md). Contains no ready-to-run app. |
-| [RustNote-0.2.24.tar.gz](https://github.com/wu5789/RustNote/archive/refs/tags/v0.2.24.tar.gz) | **Source code (tar.gz).** The same source files packaged for tools such as `tar`. Choose either source archive. |
+| [**RustNote-0.2.25-Windows-x64.zip**](https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-0.2.25-Windows-x64.zip) | **First download.** Contains the complete Windows app, ready to run after extraction. |
+| [RustNote-Update-0.2.25-x64.exe](https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-Update-0.2.25-x64.exe) | **Updating an older version.** Close RustNote, run the updater, select your existing `RustNote.exe` and confirm the destination. |
+| [SHA256SUMS.txt](https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/SHA256SUMS.txt) | **Optional verification.** Compare the SHA-256 hash of the Windows ZIP or updater with the value in this file. |
+| [RustNote-0.2.25.zip](https://github.com/wu5789/RustNote/archive/refs/tags/v0.2.25.zip) | **Source code (zip).** For developers who want to inspect or [build RustNote](docs/development.md). Contains no ready-to-run app. |
+| [RustNote-0.2.25.tar.gz](https://github.com/wu5789/RustNote/archive/refs/tags/v0.2.25.tar.gz) | **Source code (tar.gz).** The same source files packaged for tools such as `tar`. Choose either source archive. |
 
 GitHub lists both source archives under **Assets**. Use the Windows x64 ZIP above to run the app.
 
@@ -38,11 +38,25 @@ GitHub lists both source archives under **Assets**. Use the Windows x64 ZIP abov
 
 ## Why RustNote?
 
-RustNote keeps the familiar tabs and plain text editing of Windows Notepad, with a smaller toolbar. When a bug report needs a screenshot or a packing list needs a map, paste it right beside the text. Save as `.rnote` to keep the formatting and attachments together. Export a `.txt` copy when you only need the words.
+RustNote keeps the familiar tabs and plain text editing of Windows Notepad, with a smaller toolbar. When a bug report needs a screenshot or a packing list needs a map, paste it right beside the text. Save as `.rnote` to keep the formatting and attachments together. Use **File → Export a copy** to share a separate file.
 
 - **Pick up where you left off.** Close the window to restore its open tabs next time, including unsaved drafts.
 - **Keep references in context.** Paste an image or PDF with `Ctrl+V`. Drag its right edge to resize it.
 - **Reuse a style with Format Painter.** Select styled text, click the brush, then select the target text. Double-click the brush to repeat and press `Esc` to stop. Use `Ctrl+Shift+C` and `Ctrl+Shift+V` to copy and apply formatting while keeping lists intact.
+
+### Export a copy
+
+**File → Export a copy** shows the formats that fit the current note. The original stays open with its edits intact. All conversion runs locally.
+
+| Note contents | Available formats |
+| --- | --- |
+| Text or formatted text | PDF, Word, HTML, PNG, RTF, Markdown, TXT, RustNote |
+| Images without PDFs | PDF, Word, HTML, PNG, RTF, Markdown ZIP, RustNote |
+| One or more PDFs, with or without images | PDF, Word, HTML, PNG, Markdown ZIP, RustNote |
+
+**Choose the page before exporting.** Each PDF contributes only its visible page as an image. The native `.rnote` copy keeps the full attachments and is the right choice for editing later.
+
+[See how formatting and attachments are handled](docs/guide.md#exporting-a-copy).
 
 ### Notion-style lists and indentation
 

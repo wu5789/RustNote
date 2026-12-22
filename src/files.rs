@@ -44,7 +44,7 @@ pub fn fonts() -> BTreeSet<String> {
     }
     list
 }
-fn dialog(lang: &str, h: HWND, kind: &str, initial: Option<&Path>) -> Option<(PathBuf, u32)> {
+pub fn dialog(lang: &str, h: HWND, kind: &str, initial: Option<&Path>) -> Option<(PathBuf, u32)> {
     let mut b = vec![0u16; 32768];
     macro_rules! localized {
         ($en:literal,$cn:literal,$tw:literal) => {
@@ -55,7 +55,17 @@ fn dialog(lang: &str, h: HWND, kind: &str, initial: Option<&Path>) -> Option<(Pa
             }
         };
     }
+    let export_title = localized!("Export a copy", "导出副本", "匯出副本");
     let (filter,ext,title)=match kind{
+        "rnote"=>(w!("RustNote (*.rnote)\0*.rnote\0"),w!("rnote"),export_title),
+        "html"=>(w!("HTML (*.html)\0*.html\0"),w!("html"),export_title),
+        "png"=>(w!("PNG (*.png)\0*.png\0"),w!("png"),export_title),
+        "rtf"=>(w!("RTF (*.rtf)\0*.rtf\0"),w!("rtf"),export_title),
+        "zip"=>(w!("Markdown ZIP (*.zip)\0*.zip\0"),w!("zip"),export_title),
+        "md"=>(w!("Markdown (*.md)\0*.md\0"),w!("md"),export_title),
+        "txt"=>(w!("TXT (*.txt)\0*.txt\0"),w!("txt"),export_title),
+        "docx"=>(w!("Word (*.docx)\0*.docx\0"),w!("docx"),export_title),
+        "pdf"=>(w!("PDF (*.pdf)\0*.pdf\0"),w!("pdf"),export_title),
         "convert"=>(localized!("RustNote notes (*.rnote)\0*.rnote\0", "RustNote 图文笔记 (*.rnote)\0*.rnote\0", "RustNote 圖文筆記 (*.rnote)\0*.rnote\0"),w!("rnote"),localized!("Save as a RustNote file to add images or PDFs (the original file is kept)", "加入图片或 PDF 前，请另存图文笔记（原文本文件会保留）", "加入圖片或 PDF 前，請另存圖文筆記（原文字檔會保留）")),
         "rich"=>(localized!("RustNote notes (*.rnote)\0*.rnote\0Plain text copy (*.txt)\0*.txt\0", "RustNote 图文笔记 (*.rnote)\0*.rnote\0纯文本副本 (*.txt)\0*.txt\0", "RustNote 圖文筆記 (*.rnote)\0*.rnote\0純文字副本 (*.txt)\0*.txt\0"),w!(""),localized!("Save as", "另存为", "另存新檔")),
         "markdown"=>(localized!("Markdown files (*.md;*.markdown)\0*.md;*.markdown\0Plain text files (*.txt)\0*.txt\0All files\0*.*\0", "Markdown 文件 (*.md;*.markdown)\0*.md;*.markdown\0纯文本文件 (*.txt)\0*.txt\0所有文件\0*.*\0", "Markdown 檔案 (*.md;*.markdown)\0*.md;*.markdown\0純文字檔 (*.txt)\0*.txt\0所有檔案\0*.*\0"),w!(""),localized!("Save as", "另存为", "另存新檔")),

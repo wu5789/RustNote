@@ -1,6 +1,17 @@
 'use strict';
 // English keys double as fallback text. Each pair is [zh-Hans, zh-Hant].
 const uiStrings = {
+  "Export a copy":["导出副本","匯出副本"],
+  "Long image":["长图","長圖片"],
+  "Original note":["完整笔记","完整筆記"],
+  "Markdown + images":["Markdown + 图片","Markdown + 圖片"],
+  "Wait for attachments to load":["请等待附件加载完成","請等附件載入完成"],
+  "PDFs use the visible page only":["PDF 仅导出当前页","PDF 僅匯出目前顯示的頁面"],
+  "Copy exported":["已导出副本","已匯出副本"],
+  "Export failed":["导出失败","匯出失敗"],
+  "Choose a different file name":["请选择其他文件名","請選擇其他檔名"],
+  "PDF export failed":["PDF 导出失败","PDF 匯出失敗"],
+  "Too tall for PNG. Try PDF.":["图片过长，请改用 PDF。","圖片過長，請改用 PDF。"],
   "Scroll tabs left": ["向左卷动标签页", "向左捲動分頁"],
   "Scroll tabs right": ["向右卷动标签页", "向右捲動分頁"],
   "New tab (Ctrl+N)": ["新建标签页 (Ctrl+N)", "新增分頁 (Ctrl+N)"],

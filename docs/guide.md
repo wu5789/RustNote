@@ -42,6 +42,18 @@ Paste from the clipboard or drag a file into a note. Each attachment can be up t
 
 A saved .rnote is a JSON document with formatted content and embedded attachments. A text copy drops styling and attachments. Keep the .rnote if you need to edit them again.
 
+## Exporting a copy
+
+Open **File → Export a copy** and choose a new file name. The choices depend on the contents of the active tab. Saving an exported copy leaves the tab, original path and unsaved edits alone.
+
+- **PDF** preserves the printed layout. **PNG** creates one long image. Use PDF if the page exceeds the PNG height limit of 32,000 CSS pixels.
+- **Word (.docx)** keeps editable text and embeds images. **RTF** supports text and images in notes without PDFs. List markers and task states become text in both formats.
+- **HTML** embeds the images in one file. **Markdown** uses plain `.md` for text or a ZIP with `note.md` and an `images` folder for media. Extract the entire ZIP before opening the note. Markdown omits font sizes.
+- **TXT** is available for notes without attachments. It keeps list markers and drops styling. To intentionally discard attachments, use **Save as → Plain text copy** and confirm the warning.
+- **RustNote (.rnote)** keeps formatting, editable tasks, and complete original attachments.
+
+For every PDF attachment, select the page to share and wait for it to finish rendering. All non-native exports include just that page as an image. To keep other pages private, share the exported document and keep the native file to yourself.
+
 ## Storage and backups
 
 Close all windows and back up the entire `%LOCALAPPDATA%\RustNote` directory. This keeps the workspace files, media directories and recent file history together. Session files are unencrypted. Back up your saved documents separately.

@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.2.25
+
+- Choose **File → Export a copy** to see formats that fit the current note. The original stays open and unchanged.
+- Export the visible page of each attached PDF. Keep a native RustNote copy to retain all pages.
+- Export Markdown with local images as a single ZIP. Conversion runs locally.
+
 ## 0.2.24
 
 - Choose English (default), Simplified Chinese or Traditional Chinese under **Settings → Language**. Switch without restarting or changing note content.

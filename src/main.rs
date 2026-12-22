@@ -1,5 +1,6 @@
 #![windows_subsystem = "windows"]
 mod drafts;
+mod export;
 mod files;
 mod placement;
 mod recent;
@@ -32,6 +33,8 @@ fn resource(path: &str) -> Response<Cow<'static, [u8]>> {
         "/style.css" => ("text/css", include_bytes!("../ui/style.css")),
         "/lists.js" => ("text/javascript", include_bytes!("../ui/lists.js")),
         "/i18n.js" => ("text/javascript", include_bytes!("../ui/i18n.js")),
+        "/export.js" => ("text/javascript", include_bytes!("../ui/export.js")),
+        "/fflate.min.js" => ("text/javascript", include_bytes!("../ui/fflate.min.js")),
         "/app.js" => ("text/javascript", include_bytes!("../ui/app.js")),
         "/purify.min.js" => ("text/javascript", include_bytes!("../ui/purify.min.js")),
         "/pdf.min.mjs" => ("text/javascript", include_bytes!("../ui/pdf.min.mjs")),
@@ -431,6 +434,7 @@ fn run() -> Result<(), String> {
             ));
         }
     });
+    let export_proxy = events.create_proxy();
     let mut ready = false;
     events.run(move |event, _, flow| {
         let _guard = &lock;
@@ -498,6 +502,43 @@ fn run() -> Result<(), String> {
                 };
                 if v["cmd"] == "abort" {
                     *flow = ControlFlow::Exit;
+                    return;
+                }
+                if v["cmd"] == "export" {
+                    let id = v["id"].clone();
+                    let path = match export::target(window.hwnd() as _, &v) {
+                        Ok(Some(path)) => path,
+                        Ok(None) => {
+                            reply(json!({"id":id,"result":false}));
+                            return;
+                        }
+                        Err(e) => {
+                            reply(json!({"id":id,"error":e}));
+                            return;
+                        }
+                    };
+                    if app.allowed.iter().any(|p| {
+                        p.to_string_lossy().to_lowercase() == path.to_string_lossy().to_lowercase()
+                    }) {
+                        reply(json!({"id":id,"error":"Choose a different file name"}));
+                        return;
+                    }
+                    let proxy = export_proxy.clone();
+                    if v["format"] == "pdf" {
+                        if export::pdf(&web, path, proxy, id.clone()).is_err() {
+                            reply(json!({"id":id,"error":"PDF export failed"}));
+                        }
+                    } else {
+                        std::thread::spawn(move || {
+                            let result = STANDARD
+                                .decode(v["bytes"].as_str().unwrap_or(""))
+                                .map_err(|e| e.to_string())
+                                .and_then(|bytes| {
+                                    files::write(&path, &bytes).map_err(|e| e.to_string())
+                                });
+                            export::reply(proxy, id, result)
+                        });
+                    }
                     return;
                 }
                 if v["cmd"] == "spell" {

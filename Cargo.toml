@@ -1,8 +1,10 @@
 [package]
 name="rustnote"
-version="0.2.24"
+version="0.2.25"
 edition="2021"
 [dependencies]
+webview2-com="0.38.2"
+windows-core="0.61.2"
 wry={version="0.53",default-features=false,features=["protocol","os-webview","drag-drop"]}
 tao="0.34"
 base64="0.22"
