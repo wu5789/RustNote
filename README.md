@@ -1,42 +1,37 @@
 <p align="center">
-  <img src="docs/cover.png" width="100%" alt="RustNote — a dark Windows editor with tabs, a mountain illustration and a packing checklist">
+  <img src="docs/cover.png" width="100%" alt="RustNote with tabs, an illustration and a packing checklist">
 </p>
 
 <h1 align="center">RustNote</h1>
 <p align="center">
-  A desktop notepad built with Rust. Keep text, screenshots, PDFs and checklists in one file.
+  A notepad for macOS and Windows built with Rust.<br>
+  Keep text, screenshots, PDFs and checklists together in one file.
 </p>
 <p align="center">
-  <strong><a href="https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-0.2.25-Windows-x64.zip">Download RustNote 0.2.25 for Windows x64 (ZIP)</a></strong><br>
-  <a href="https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-0.2.25-Windows-x64-Update.exe">Update Windows</a> ·
-  <a href="docs/guide.md">User guide</a> ·
-  <a href="https://github.com/wu5789/RustNote/releases/latest">Release notes</a>
+  <strong><a href="https://github.com/wu5789/RustNote/actions/runs/51099489376">macOS build status</a> &nbsp; · &nbsp; <a href="https://github.com/wu5789/RustNote/releases/download/v0.2.25/RustNote-0.2.25-Windows-x64.zip">Windows x64</a></strong><br>
+  <a href="docs/guide.md">User guide</a> · <a href="https://github.com/wu5789/RustNote/releases/tag/v0.2.25">Release notes</a>
 </p>
 
-## Get started
+## Downloads · 0.2.25
 
-**Windows 10 or 11 (x64)** Download only [RustNote-0.2.25-Windows-x64.zip](https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-0.2.25-Windows-x64.zip). Right-click the ZIP, choose **Extract All**, then open the extracted `RustNote` folder and run `RustNote.exe`. Keep the folder intact.
+| Platform | Download | Getting started |
+| --- | --- | --- |
+| macOS 14+ · Apple silicon and Intel | [Build in progress](https://github.com/wu5789/RustNote/actions/runs/51099489376) | The ZIP will appear in Assets after the launch test passes. |
+| Windows 10 or 11 · x64 | [RustNote-0.2.25-Windows-x64.zip](https://github.com/wu5789/RustNote/releases/download/v0.2.25/RustNote-0.2.25-Windows-x64.zip) | Choose **Extract All** and run `RustNote.exe` from the extracted folder. |
+| Windows · Update an older version | [RustNote-0.2.25-Windows-x64-Update.exe](https://github.com/wu5789/RustNote/releases/download/v0.2.25/RustNote-0.2.25-Windows-x64-Update.exe) | Close RustNote, run the updater and select your existing `RustNote.exe`. |
 
-Requires the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+**Mac** · The app is ad hoc signed and has no Apple notarization. macOS may block the first launch. [Mac guide](https://github.com/wu5789/RustNote/tree/main/macos)
 
-**macOS 14 or later** · [Mac build guide](macos/README.md) · [Build status](https://github.com/wu5789/RustNote/actions/workflows/macos.yml)
+**Windows** · Keep the extracted folder intact. Requires [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
 
-The Mac port targets Apple silicon and Intel. The original source archives under the Windows release tag predate this port.
-
-**Language** — English is the default. Open **Settings → Language** to choose English, 简体中文 (Simplified Chinese) or 繁體中文 (Traditional Chinese). The interface changes immediately and remembers your choice.
+**Language** — English is the default. Choose English, 简体中文 or 繁體中文 under **Settings → Language**. RustNote remembers your choice.
 
 <details>
-<summary>Which file should I download? Compare the app, updater, checksums and source code</summary>
+<summary>Verify a download or build from source</summary>
 
-| File | When to use it |
-| --- | --- |
-| [**RustNote-0.2.25-Windows-x64.zip**](https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-0.2.25-Windows-x64.zip) | **First download.** Contains the complete Windows app, ready to run after extraction. |
-| [RustNote-0.2.25-Windows-x64-Update.exe](https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/RustNote-0.2.25-Windows-x64-Update.exe) | **Updating an older version.** Close RustNote, run the updater, select your existing `RustNote.exe` and confirm the destination. |
-| [SHA256SUMS.txt](https://raw.githubusercontent.com/wu5789/RustNote/downloads/v0.2.25/SHA256SUMS.txt) | **Optional verification.** Compare the SHA-256 hash of the Windows ZIP or updater with the value in this file. |
-| [RustNote-0.2.25.zip](https://github.com/wu5789/RustNote/archive/refs/tags/v0.2.25.zip) | **Source code (zip).** For developers who want to inspect or [build RustNote](docs/development.md). Contains no ready-to-run app. |
-| [RustNote-0.2.25.tar.gz](https://github.com/wu5789/RustNote/archive/refs/tags/v0.2.25.tar.gz) | **Source code (tar.gz).** The same source files packaged for tools such as `tar`. Choose either source archive. |
+Compare your file’s SHA-256 hash with the [Windows checksums](https://github.com/wu5789/RustNote/releases/download/v0.2.25/RustNote-0.2.25-Windows-x64.sha256).
 
-GitHub lists both source archives under **Assets**. Use the Windows x64 ZIP above to run the Windows app.
+The **Source code** ZIP and TAR.GZ archives in Assets contain the same developer files from the original Windows release. For both platforms, use the [current source](https://github.com/wu5789/RustNote/archive/refs/heads/main.zip) and [build guide](https://github.com/wu5789/RustNote/blob/main/docs/development.md).
 
 </details>
 
@@ -61,6 +56,8 @@ RustNote keeps the familiar tabs and plain text editing of Windows Notepad, with
 **Choose the page before exporting.** Each PDF contributes only its visible page as an image. The native `.rnote` copy keeps the full attachments and is the right choice for editing later.
 
 [See how formatting and attachments are handled](docs/guide.md#exporting-a-copy).
+
+On Mac, use `⌘` in place of `Ctrl` for editor shortcuts.
 
 ### Notion-style lists and indentation
 
@@ -87,7 +84,7 @@ Download [Field-notes.rnote](https://raw.githubusercontent.com/wu5789/RustNote/m
 ## Help and development
 
 - [User guide](docs/guide.md) · [Keyboard shortcuts](docs/guide.md#working-with-tabs) · [Build from source](docs/development.md)
-- [Report a bug](https://github.com/wu5789/RustNote/issues/new) with your Windows version, RustNote version and steps to reproduce it. Remove private notes and attachments from examples.
+- [Report a bug](https://github.com/wu5789/RustNote/issues/new) with your operating system version, RustNote version and steps to reproduce it. Remove private notes and attachments from examples.
 - **Privacy** — RustNote stores drafts and attachments in unencrypted local session files. See [storage and backups](docs/guide.md#storage-and-backups).
 
 Maintained by [@wu5789](https://github.com/wu5789). No open-source license has been specified for RustNote. See [third-party notices](licenses/) for bundled components.

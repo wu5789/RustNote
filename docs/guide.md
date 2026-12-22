@@ -2,11 +2,13 @@
 
 ## Language
 
-Open **Settings → Language** and choose **English** (default), **简体中文** or **繁體中文**. The change takes effect immediately and persists across launches. Your notes stay in their original language. Windows controls the language of system buttons in native dialogs.
+Open **Settings → Language** and choose **English** (default), **简体中文** or **繁體中文**. The change takes effect immediately and persists across launches. Your notes stay in their original language. Your operating system controls the language of system buttons in native dialogs.
 
 ## Working with tabs
 
-Close a window with Alt+F4 to keep its tabs for the next launch. Ctrl+W closes one tab and asks about unsaved changes. Drag a tab to reorder it.
+On Mac, use Command (⌘) in place of Ctrl and Option (⌥) in place of Alt for editor shortcuts.
+
+Close a window with the red close button on macOS or Alt+F4 on Windows to keep its tabs for the next launch. Ctrl+W closes one tab and asks about unsaved changes. Drag a tab to reorder it.
 
 | Keys | Action |
 | --- | --- |
@@ -56,4 +58,4 @@ For every PDF attachment, select the page to share and wait for it to finish ren
 
 ## Storage and backups
 
-Close all windows and back up the entire `%LOCALAPPDATA%\RustNote` directory. This keeps the workspace files, media directories and recent file history together. Session files are unencrypted. Back up your saved documents separately.
+Close all windows and back up `~/Library/Application Support/RustNote/` on macOS or `%LOCALAPPDATA%\RustNote` on Windows. This keeps the workspace files, media directories and recent file history together. Session files are unencrypted. Back up your saved documents separately.
