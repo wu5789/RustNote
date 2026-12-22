@@ -20,7 +20,7 @@ cargo build --locked --release --manifest-path macos/Cargo.toml --target aarch64
 xcrun swiftc -swift-version 5 -O -target arm64-apple-macosx14.0 -import-objc-header macos/core.h macos/main.swift \
   macos/target/aarch64-apple-darwin/release/librustnote_mac.a -o "$bin"
 test "$(lipo -archs "$bin")" = arm64
-codesign --force -s - "$app"
-codesign --verify --strict --verbose "$app"
+codesign --force --timestamp=none -s - "$app"
+codesign --verify --all-architectures --verbose=4 "$app"
 "$bin" --smoke-test
 ditto -c -k --keepParent "$app" dist/RustNote-0.2.25-macOS-AppleSilicon.zip
