@@ -17,3 +17,4 @@ workspace*.json
 workspace*.media/
 session.json
 recent.json
+/macos/target/

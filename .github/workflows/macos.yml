@@ -1,0 +1,27 @@
+name: macOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [macos-0.2.25]
+permissions:
+  contents: read
+jobs:
+  universal:
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            macos/target
+          key: mac-15-v1-${{ hashFiles('macos/Cargo.lock') }}
+      - run: cargo test --locked --manifest-path macos/Cargo.toml --release
+      - run: |
+          for target in aarch64-apple-darwin x86_64-apple-darwin; do
+            cargo build --locked --release --manifest-path macos/Cargo.toml --target "$target"
+          done

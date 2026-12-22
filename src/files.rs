@@ -1,11 +1,13 @@
 use base64::{engine::general_purpose::STANDARD, Engine};
 use serde_json::{json, Value};
+#[cfg(windows)]
+use std::collections::BTreeSet;
 use std::{
-    collections::BTreeSet,
     fs,
     io::{self, Write},
     path::{Path, PathBuf},
 };
+#[cfg(windows)]
 use windows_sys::{
     core::w,
     Win32::{
@@ -16,6 +18,7 @@ use windows_sys::{
     },
 };
 
+#[cfg(windows)]
 pub fn fonts() -> BTreeSet<String> {
     unsafe extern "system" fn add(
         f: *const LOGFONTW,
@@ -44,6 +47,7 @@ pub fn fonts() -> BTreeSet<String> {
     }
     list
 }
+#[cfg(windows)]
 pub fn dialog(lang: &str, h: HWND, kind: &str, initial: Option<&Path>) -> Option<(PathBuf, u32)> {
     let mut b = vec![0u16; 32768];
     macro_rules! localized {
@@ -119,6 +123,7 @@ pub fn dialog(lang: &str, h: HWND, kind: &str, initial: Option<&Path>) -> Option
         )
     })
 }
+#[cfg(windows)]
 pub fn choose_open(h: HWND, lang: &str) -> Option<PathBuf> {
     dialog(lang, h, "open", None).map(|p| p.0)
 }
@@ -158,6 +163,7 @@ fn resolve_target(mut path: PathBuf, kind: &str, index: u32) -> Result<PathBuf, 
     }
     Ok(path)
 }
+#[cfg(windows)]
 pub fn choose_save(
     lang: &str,
     h: HWND,
@@ -295,6 +301,7 @@ pub fn read(path: &Path) -> Result<Value, String> {
         json!({"path":path,"encoding":encoding,"text":s.trim_start_matches('\u{feff}'),"bom":s.starts_with('\u{feff}'),"lf":s.contains('\n')&&!s.contains("\r\n")}),
     )
 }
+#[cfg(windows)]
 pub fn clipboard(h: HWND) -> Result<Vec<Value>, String> {
     let mut paths = Vec::new();
     unsafe {
